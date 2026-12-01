@@ -156,7 +156,6 @@
       var player = document.getElementById('player');
       var status = document.getElementById('status');
 
-      // Laad standaard /stream direct in zodat de Play-knop meteen actief is
       player.src = getStreamUrl('/stream');
 
       player.addEventListener('pause', function() {
@@ -183,3 +182,5 @@
         var data = await res.json();
         var sources = data.icestats.source;
         var src = Array.isArray(sources)
+          ? sources.find(function(s) { return s.listenurl && s.listenurl.endsWith(actieveMount); }) || sources[0]
+          : sources;
