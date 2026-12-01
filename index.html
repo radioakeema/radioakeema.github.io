@@ -109,41 +109,90 @@
     var TUNNEL_URL = "https://radioakeema.taile8e25d.ts.net";
 
 
-    var actieveMount = "";
+        var actieveMount = "";
+    var actieveLabel = "";
     var gebruikersPauze = false;
+    var herstelTimer = null;
 
     function speel(mount, label) {
       var player = document.getElementById('player');
       var status = document.getElementById('status');
+      clearTimeout(herstelTimer);
+
       actieveMount = mount;
+      actieveLabel = label || actieveLabel || 'Live Uitzending';
       gebruikersPauze = false;
+
       var host = window.location.hostname;
       var proto = window.location.protocol;
       var isLocal = (host === 'localhost' || host === '127.0.0.1' || host.indexOf('192.168.') === 0);
       var streamUrl = isLocal ? (proto + '//' + host + ':8000' + mount) : (TUNNEL_URL + mount);
+
+      status.innerHTML = '⏳ <strong>' + actieveLabel + '</strong><br><span id="track-naam">Bufferen (2 sec)...</span>';
+
+      player.preload = 'auto';
       player.src = streamUrl + '?t=' + Date.now();
-      player.play();
-      status.innerHTML = '🔊 <strong>' + label + '</strong><br><span id="track-naam">Laden...</span>';
-      updateMetadata();
+      player.load();
+
+      // Wacht 2.2 seconden zodat de browser eerst een buffer opbouwt tegen Tailscale jitter
+      setTimeout(function() {
+        if (!gebruikersPauze && actieveMount === mount) {
+          player.play().then(function() {
+            status.innerHTML = '🔊 <strong>' + actieveLabel + '</strong><br><span id="track-naam">Laden...</span>';
+            updateMetadata();
+          }).catch(function() {
+            status.innerHTML = '▶️ Klik op Play op de speler om te starten';
+          });
+        }
+      }, 2200);
+    }
+
+    function planHerstel() {
+      if (actieveMount && !gebruikersPauze) {
+        clearTimeout(herstelTimer);
+        herstelTimer = setTimeout(function() {
+          if (actieveMount && !gebruikersPauze) {
+            speel(actieveMount, actieveLabel);
+          }
+        }, 3000);
+      }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
       var player = document.getElementById('player');
-      player.addEventListener('pause', function() { gebruikersPauze = true; });
-      player.addEventListener('play', function() { gebruikersPauze = false; });
-      player.addEventListener('ended', function() {
-        if (actieveMount && !gebruikersPauze) {
-          speel(actieveMount, 'Live Uitzending');
+
+      // Alleen echte pauze registreren als de stream al speelde
+      player.addEventListener('pause', function() {
+        if (!player.ended && player.readyState >= 2) {
+          gebruikersPauze = true;
         }
       });
-      player.addEventListener('error', function() {
-        if (actieveMount && !gebruikersPauze) {
-          setTimeout(function() { speel(actieveMount, 'Live Uitzending'); }, 1500);
-        }
+
+      player.addEventListener('play', function() {
+        gebruikersPauze = false;
+        clearTimeout(herstelTimer);
       });
+
+      // Als de stream langer dan 3 seconden hapert, automatisch opnieuw bufferen
+      player.addEventListener('stalled', planHerstel);
+      player.addEventListener('waiting', planHerstel);
+      player.addEventListener('ended', planHerstel);
+      player.addEventListener('error', planHerstel);
     });
 
     async function updateMetadata() {
+      try {
+        var res = await fetch(TUNNEL_URL + '/status-json.xsl?t=' + Date.now());
+        var data = await res.json();
+        var sources = data.icestats.source;
+        var src = Array.isArray(sources)
+          ? sources.find(function(s) { return s.listenurl && s.listenurl.endsWith(actieveMount); }) || sources[0]
+          : sources;
+        var el = document.getElementById('track-naam');
+        if (el && src && src.title) el.innerText = '🎵 Nu speelt: ' + src.title;
+      } catch (e) {}
+    }
+ {
       try {
         var res = await fetch(TUNNEL_URL + '/status-json.xsl?t=' + Date.now());
         var data = await res.json();
