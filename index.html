@@ -106,10 +106,9 @@
 
   </div>
   <script>
-    var TUNNEL_URL = "https://radioakeema.taile8e25d.ts.net";
+    var TUNNEL_URL = "https://ts.net";
 
-
-        var actieveMount = "";
+    var actieveMount = "";
     var actieveLabel = "";
     var gebruikersPauze = false;
     var herstelTimer = null;
@@ -134,7 +133,6 @@
       player.src = streamUrl + '?t=' + Date.now();
       player.load();
 
-      // Wacht 2.2 seconden zodat de browser eerst een buffer opbouwt tegen Tailscale jitter
       setTimeout(function() {
         if (!gebruikersPauze && actieveMount === mount) {
           player.play().then(function() {
@@ -161,7 +159,6 @@
     document.addEventListener('DOMContentLoaded', function() {
       var player = document.getElementById('player');
 
-      // Alleen echte pauze registreren als de stream al speelde
       player.addEventListener('pause', function() {
         if (!player.ended && player.readyState >= 2) {
           gebruikersPauze = true;
@@ -173,7 +170,6 @@
         clearTimeout(herstelTimer);
       });
 
-      // Als de stream langer dan 3 seconden hapert, automatisch opnieuw bufferen
       player.addEventListener('stalled', planHerstel);
       player.addEventListener('waiting', planHerstel);
       player.addEventListener('ended', planHerstel);
@@ -190,19 +186,3 @@
           : sources;
         var el = document.getElementById('track-naam');
         if (el && src && src.title) el.innerText = '🎵 Nu speelt: ' + src.title;
-      } catch (e) {}
-    }
- {
-      try {
-        var res = await fetch(TUNNEL_URL + '/status-json.xsl?t=' + Date.now());
-        var data = await res.json();
-        var src = Array.isArray(data.icestats.source) ? data.icestats.source : data.icestats.source;
-        var el = document.getElementById('track-naam');
-        if (el && src && src.title) el.innerText = '🎵 Nu speelt: ' + src.title;
-      } catch (e) {}
-    }
-
-    setInterval(updateMetadata, 5000);
-  </script>
-</body>
-</html>
