@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radio Akeema — The Voice of the Voiceless</title>
+  <style>
+    :root { --bg: #1A1210; --card: #261B18; --crimson: #9E1F2C; --green: #216337; --gold: #E5A11D; --text: #F7F3EB; --muted: #CBBFB3; --border: #3E2D28; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+    .topbar { background: linear-gradient(90deg, var(--crimson) 0%, #581018 50%, var(--green) 100%); height: 8px; width: 100%; }
+    .wrapper { max-width: 1120px; margin: 0 auto; padding: 24px 20px; }
+    header { perspective: 1000px; background: linear-gradient(135deg, #2E1D1A 0%, #1F2E22 100%); padding: 24px 32px; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .logo-img {
+      max-width: 350px;
+      width: 100%;
+      height: auto;
+      display: block;
+      background: transparent;
+      padding: 0;
+      border: none;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 8px rgba(229, 161, 29, 0.15));
+      transform: perspective(800px) rotateY(-4deg) rotateX(2deg);
+    }
+    .header-info { flex: 1; min-width: 260px; text-align: right; }
+    .tagline { color: var(--gold); font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+    .sub-tagline { color: var(--muted); font-size: 0.92rem; margin-bottom: 12px; }
+    .badges { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .badge { background: rgba(255,255,255,0.08); border: 1px solid rgba(229,161,29,0.4); padding: 5px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; color: #F7F3EB; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; align-items: start; }
+    .col { display: flex; flex-direction: column; gap: 22px; }
+    .card { background: var(--card); border-radius: 18px; padding: 24px; border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,0.04); }
+    .card h2 { margin: 0 0 16px; font-size: 1.15rem; color: var(--gold); display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .btn { display: block; width: 100%; padding: 16px; font-size: 1rem; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; margin-bottom: 12px; color: #FFFFFF; text-align: center; text-decoration: none; }
+    .btn-live { background: var(--crimson); }
+    .btn-eco { background: var(--green); }
+    .btn-wa { background: #128C7E; font-size: 0.98rem; margin-top: 10px; margin-bottom: 0; }
+    audio { width: 100%; margin-top: 8px; border-radius: 8px; }
+    .now-playing { font-size: 0.92rem; color: #A8E6BE; background: rgba(33, 99, 55, 0.25); padding: 12px 14px; border-radius: 10px; margin-top: 12px; text-align: center; font-weight: 600; border-left: 4px solid var(--gold); }
+    .schedule-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+    .schedule-item:last-child { border-bottom: none; }
+    .lang-tag { font-size: 0.78rem; background: rgba(229,161,29,0.18); border: 1px solid rgba(229,161,29,0.45); padding: 4px 10px; border-radius: 6px; color: var(--gold); font-weight: 700; }
+    footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin: 28px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } header { justify-content: center; text-align: center; } .header-info { text-align: center; } .badges { justify-content: center; } }
+    @keyframes blinkLive {
+      0%   { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.75); }
+      50%  { opacity: 0.35; transform: scale(0.92); box-shadow: 0 0 0 7px rgba(255, 59, 48, 0); }
+      100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
+    }
+    .live-dot {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      background-color: #FF3B30;
+      border-radius: 50%;
+      margin-right: 4px;
+      animation: blinkLive 1.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar"></div>
+  <div class="wrapper">
+    <header>
+      <img src="logo_3d.png" alt="Radio Akeema" class="logo-img">
+      <div class="header-info">
+        <div class="tagline">De brug tussen Binnenland, Paramaribo &amp; Diaspora</div>
+        <div class="sub-tagline">24/7 nieuws, cultuur en muziek — lichtgewicht en overal te beluisteren.</div>
+        <div class="badges">
+          <span class="badge">• Okanisi</span>
+          <span class="badge">• Saamaka</span>
+          <span class="badge">• Nederlands</span>
+        </div>
+      </div>
+    </header>
+    <div class="grid">
+      <div class="col">
+        <div class="card">
+          <h2><span class="live-dot"></span> Live Luisteren</h2>
+          <button class="btn btn-live" onclick="speel('/stream', 'Normale Kwaliteit (96 kbps AAC)')">▶ Normale Kwaliteit (96 kbps AAC)</button>
+          <button class="btn btn-eco" onclick="speel('/licht', 'Databesparing Binnenland (64 kbps AAC)')">🌿 Databesparing Binnenland (64 kbps AAC)</button>
+          <audio id="player" controls></audio>
+          <div id="status" class="now-playing">Kies een stream hierboven om te starten</div>
+        </div>
+        <div class="card">
+          <h2>💬 Stuur een spraakbericht</h2>
+          <p style="font-size: 0.92rem; color: var(--muted); margin-top: 0; line-height: 1.5;">Heb je nieuws uit jouw dorp in het binnenland, Paramaribo of vanuit de diaspora?</p>
+          <a class="btn btn-wa" href="https://wa.me" target="_blank">📲 Stuur bericht via WhatsApp</a>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h2>📅 Uitzendschema (Surinaamse tijd)</h2>
+          <div class="schedule-item"><span><strong>07:00</strong> Ochtendgroet &amp; Nieuws</span><span class="lang-tag">Okanisi</span></div>
+          <div class="schedule-item"><span><strong>12:00</strong> Middagmagazine &amp; Cultuur</span><span class="lang-tag">Saamaka</span></div>
+          <div class="schedule-item"><span><strong>18:00</strong> Binnenland &amp; Diaspora Update</span><span class="lang-tag">NL / Okanisi</span></div>
+          <div class="schedule-item"><span><strong>20:00</strong> Avondmuziek &amp; Verhalen</span><span class="lang-tag">24/7 Mix</span></div>
+        </div>
+        <div class="card">
+          <h2>🎧 Gemist? Luister Terug</h2>
+          <div id="archief-lijst" style="color: var(--muted); font-size: 0.92rem;">Nog geen opnames beschikbaar.</div>
+        </div>
+      </div>
+    </div>
+    <footer>Radio Akeema • The Voice of the Voiceless • Paramaribo &amp; Binnenland Suriname</footer>
+  </div>
+  <script>
+    var TUNNEL_URL = "https://ts.net";
+
+    var actieveMount = "";
+    var gebruikersPauze = false;
+
+    function speel(mount, label) {
+      var player = document.getElementById('player');
+      var status = document.getElementById('status');
+      actieveMount = mount;
+      gebruikersPauze = false;
+      var host = window.location.hostname;
+      var proto = window.location.protocol;
+      var isLocal = (host === 'localhost' || host === '127.0.0.1' || host.indexOf('192.168.') === 0);
+      var streamUrl = isLocal ? (proto + '//' + host + ':8000' + mount) : (TUNNEL_URL + mount);
+      player.src = streamUrl + '?t=' + Date.now();
+      player.play();
+      status.innerHTML = '🔊 <strong>' + label + '</strong><br><span id="track-naam">Laden...</span>';
+      updateMetadata();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      var player = document.getElementById('player');
+      player.addEventListener('pause', function() { gebruikersPauze = true; });
+      player.addEventListener('play', function() { gebruikersPauze = false; });
+      player.addEventListener('ended', function() {
+        if (actieveMount && !gebruikersPauze) {
+          speel(actieveMount, 'Live Uitzending');
+        }
+      });
+      player.addEventListener('error', function() {
+        if (actieveMount && !gebruikersPauze) {
+          setTimeout(function() { speel(actieveMount, 'Live Uitzending'); }, 1500);
+        }
+      });
+    });
+
+    async function updateMetadata() {
+      try {
+        var res = await fetch(TUNNEL_URL + '/status-json.xsl?t=' + Date.now());
+        var data = await res.json();
+        var src = Array.isArray(data.icestats.source) ? data.icestats.source : data.icestats.source;
+        var el = document.getElementById('track-naam');
+        if (el && src && src.title) el.innerText = '🎵 Nu speelt: ' + src.title;
+      } catch (e) {}
+    }
+
+    setInterval(updateMetadata, 5000);
+  </script>
+</body>
+</html>
