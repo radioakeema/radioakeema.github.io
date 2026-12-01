@@ -79,8 +79,8 @@
           <h2><span class="live-dot"></span> Live Luisteren</h2>
           <button class="btn btn-live" onclick="speel('/stream', 'Normale Kwaliteit (96 kbps AAC)')">▶ Normale Kwaliteit (96 kbps AAC)</button>
           <button class="btn btn-eco" onclick="speel('/licht', 'Databesparing Binnenland (64 kbps AAC)')">🌿 Databesparing Binnenland (64 kbps AAC)</button>
-          <audio id="player" controls></audio>
-          <div id="status" class="now-playing">Kies een stream hierboven om te starten</div>
+          <audio id="player" controls preload="auto"></audio>
+          <div id="status" class="now-playing">Klik op Play of kies een stream hierboven</div>
         </div>
         <div class="card">
           <h2>💬 Stuur een spraakbericht</h2>
@@ -108,10 +108,17 @@
   <script>
     var TUNNEL_URL = "https://ts.net";
 
-    var actieveMount = "";
-    var actieveLabel = "";
+    var actieveMount = "/stream";
+    var actieveLabel = "Normale Kwaliteit (96 kbps AAC)";
     var gebruikersPauze = false;
     var herstelTimer = null;
+
+    function getStreamUrl(mount) {
+      var host = window.location.hostname;
+      var proto = window.location.protocol;
+      var isLocal = (host === 'localhost' || host === '127.0.0.1' || host.indexOf('192.168.') === 0);
+      return isLocal ? (proto + '//' + host + ':8000' + mount) : (TUNNEL_URL + mount);
+    }
 
     function speel(mount, label) {
       var player = document.getElementById('player');
@@ -122,19 +129,14 @@
       actieveLabel = label || actieveLabel || 'Live Uitzending';
       gebruikersPauze = false;
 
-      var host = window.location.hostname;
-      var proto = window.location.protocol;
-      var isLocal = (host === 'localhost' || host === '127.0.0.1' || host.indexOf('192.168.') === 0);
-      var streamUrl = isLocal ? (proto + '//' + host + ':8000' + mount) : (TUNNEL_URL + mount);
-
       status.innerHTML = '⏳ <strong>' + actieveLabel + '</strong><br><span id="track-naam">Verbinden &amp; bufferen...</span>';
 
       player.preload = 'auto';
-      player.src = streamUrl + '?t=' + Date.now();
+      player.src = getStreamUrl(mount) + '?t=' + Date.now();
       player.play().then(function() {
         status.innerHTML = '🔊 <strong>' + actieveLabel + '</strong><br><span id="track-naam">Laden...</span>';
         updateMetadata();
-      }).catch(function(err) {
+      }).catch(function() {
         status.innerHTML = '▶️ Klik op Play op de speler hierboven om te starten';
       });
     }
@@ -152,6 +154,10 @@
 
     document.addEventListener('DOMContentLoaded', function() {
       var player = document.getElementById('player');
+      var status = document.getElementById('status');
+
+      // Laad standaard /stream direct in zodat de Play-knop meteen actief is
+      player.src = getStreamUrl('/stream');
 
       player.addEventListener('pause', function() {
         if (!player.ended && player.readyState >= 2) {
@@ -162,6 +168,8 @@
       player.addEventListener('play', function() {
         gebruikersPauze = false;
         clearTimeout(herstelTimer);
+        status.innerHTML = '🔊 <strong>' + actieveLabel + '</strong><br><span id="track-naam">Laden...</span>';
+        updateMetadata();
       });
 
       player.addEventListener('stalled', planHerstel);
@@ -175,14 +183,3 @@
         var data = await res.json();
         var sources = data.icestats.source;
         var src = Array.isArray(sources)
-          ? sources.find(function(s) { return s.listenurl && s.listenurl.endsWith(actieveMount); }) || sources
-          : sources;
-        var el = document.getElementById('track-naam');
-        if (el && src && src.title) el.innerText = '🎵 Nu speelt: ' + src.title;
-      } catch (e) {}
-    }
-
-    setInterval(updateMetadata, 5000);
-  </script>
-</body>
-</html>
