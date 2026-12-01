@@ -127,22 +127,16 @@
       var isLocal = (host === 'localhost' || host === '127.0.0.1' || host.indexOf('192.168.') === 0);
       var streamUrl = isLocal ? (proto + '//' + host + ':8000' + mount) : (TUNNEL_URL + mount);
 
-      status.innerHTML = '⏳ <strong>' + actieveLabel + '</strong><br><span id="track-naam">Bufferen (2 sec)...</span>';
+      status.innerHTML = '⏳ <strong>' + actieveLabel + '</strong><br><span id="track-naam">Verbinden &amp; bufferen...</span>';
 
       player.preload = 'auto';
       player.src = streamUrl + '?t=' + Date.now();
-      player.load();
-
-      setTimeout(function() {
-        if (!gebruikersPauze && actieveMount === mount) {
-          player.play().then(function() {
-            status.innerHTML = '🔊 <strong>' + actieveLabel + '</strong><br><span id="track-naam">Laden...</span>';
-            updateMetadata();
-          }).catch(function() {
-            status.innerHTML = '▶️ Klik op Play op de speler om te starten';
-          });
-        }
-      }, 2200);
+      player.play().then(function() {
+        status.innerHTML = '🔊 <strong>' + actieveLabel + '</strong><br><span id="track-naam">Laden...</span>';
+        updateMetadata();
+      }).catch(function(err) {
+        status.innerHTML = '▶️ Klik op Play op de speler hierboven om te starten';
+      });
     }
 
     function planHerstel() {
@@ -152,7 +146,7 @@
           if (actieveMount && !gebruikersPauze) {
             speel(actieveMount, actieveLabel);
           }
-        }, 3000);
+        }, 3500);
       }
     }
 
@@ -171,7 +165,6 @@
       });
 
       player.addEventListener('stalled', planHerstel);
-      player.addEventListener('waiting', planHerstel);
       player.addEventListener('ended', planHerstel);
       player.addEventListener('error', planHerstel);
     });
@@ -182,7 +175,14 @@
         var data = await res.json();
         var sources = data.icestats.source;
         var src = Array.isArray(sources)
-          ? sources.find(function(s) { return s.listenurl && s.listenurl.endsWith(actieveMount); }) || sources[0]
+          ? sources.find(function(s) { return s.listenurl && s.listenurl.endsWith(actieveMount); }) || sources
           : sources;
         var el = document.getElementById('track-naam');
         if (el && src && src.title) el.innerText = '🎵 Nu speelt: ' + src.title;
+      } catch (e) {}
+    }
+
+    setInterval(updateMetadata, 5000);
+  </script>
+</body>
+</html>
