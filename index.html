@@ -124,25 +124,45 @@
 .shoutout-status { font-size: 0.85rem; margin-top: 4px; color: #fbbf24; min-height: 18px; }
 .shoutout-feed {
   margin-top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: 220px;
-  overflow-y: auto;
-  padding-right: 6px;
-  scroll-behavior: smooth;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 10px;
+  padding: 10px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
 }
-.shoutout-feed::-webkit-scrollbar { width: 6px; }
-.shoutout-feed::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 6px; }
-.shoutout-feed::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.6); border-radius: 6px; }
+.shoutout-marquee {
+  display: inline-flex;
+  align-items: center;
+  gap: 36px;
+  padding-left: 100%;
+  animation: akeemaTicker 24s linear infinite;
+}
+.shoutout-feed:hover .shoutout-marquee,
+.shoutout-feed:active .shoutout-marquee {
+  animation-play-state: paused;
+}
 .shoutout-item {
-  background: rgba(255, 255, 255, 0.05);
-  border-left: 3px solid #f59e0b;
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: #f8fafc;
 }
-.shoutout-meta { font-weight: 700; font-size: 0.82rem; color: #fbbf24; margin-bottom: 3px; }
+.shoutout-meta {
+  font-weight: 700;
+  color: #fbbf24;
+}
+.shoutout-sep {
+  color: #f59e0b;
+  opacity: 0.7;
+  margin-left: 18px;
+}
+@keyframes akeemaTicker {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
 @media (max-width: 520px) { .shoutout-row { flex-direction: column; } }
 </style>
 </head>
@@ -304,17 +324,20 @@
           const res = await fetch(SHOUTOUT_API);
           const items = await res.json();
           if (!items.length) {
-            feedEl.innerHTML = '<div style="font-size: 0.85rem; color: var(--muted);">Nog geen goedgekeurde groeten. Stuur als eerste een groet!</div>';
+            feedEl.innerHTML = '<div style="padding: 0 12px; font-size: 0.85rem; color: var(--muted);">Nog geen goedgekeurde groeten. Stuur als eerste een groet!</div>';
             return;
           }
-          feedEl.innerHTML = items.map(item =>
-            '<div class="shoutout-item">' +
-              '<div class="shoutout-meta">' + escapeHtml(item.naam) + ' — ' + escapeHtml(item.locatie) + '</div>' +
-              '<div>' + escapeHtml(item.bericht) + '</div>' +
-            '</div>'
+          const duration = Math.max(16, items.length * 8);
+          const trackHtml = items.map(item =>
+            '<span class="shoutout-item">' +
+              '<span class="shoutout-meta">📣 ' + escapeHtml(item.naam) + ' (' + escapeHtml(item.locatie) + '):</span> ' +
+              '<span>' + escapeHtml(item.bericht) + '</span>' +
+              '<span class="shoutout-sep">✦</span>' +
+            '</span>'
           ).join("");
+          feedEl.innerHTML = '<div class="shoutout-marquee" style="animation-duration:' + duration + 's">' + trackHtml + '</div>';
         } catch (err) {
-          feedEl.innerHTML = '<div style="font-size: 0.85rem; color: var(--muted);">Groeten tijdelijk niet beschikbaar.</div>';
+          feedEl.innerHTML = '<div style="padding: 0 12px; font-size: 0.85rem; color: var(--muted);">Groeten tijdelijk niet beschikbaar.</div>';
         }
       }
 
