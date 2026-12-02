@@ -122,7 +122,19 @@
 }
 .shoutout-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .shoutout-status { font-size: 0.85rem; margin-top: 4px; color: #fbbf24; min-height: 18px; }
-.shoutout-feed { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; }
+.shoutout-feed {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scroll-behavior: smooth;
+}
+.shoutout-feed::-webkit-scrollbar { width: 6px; }
+.shoutout-feed::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 6px; }
+.shoutout-feed::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.6); border-radius: 6px; }
 .shoutout-item {
   background: rgba(255, 255, 255, 0.05);
   border-left: 3px solid #f59e0b;
@@ -323,6 +335,7 @@
           });
           formEl.reset();
           statusEl.textContent = "✅ Grantangi! Je groet is ontvangen.";
+          setTimeout(loadShoutouts, 2500);
         } catch (err) {
           statusEl.textContent = "❌ Verzenden mislukt. Probeer het opnieuw.";
         } finally {
@@ -331,6 +344,7 @@
       });
 
       loadShoutouts();
+      setInterval(loadShoutouts, 15000);
     })();
   </script>
 </body>
