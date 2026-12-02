@@ -130,14 +130,15 @@
   padding: 10px 0;
   overflow: hidden;
   white-space: nowrap;
-  position: relative;
+  width: 100%;
+  box-sizing: border-box;
 }
 .shoutout-marquee {
   display: inline-flex;
   align-items: center;
-  gap: 36px;
+  gap: 32px;
   padding-left: 100%;
-  animation: akeemaTicker 24s linear infinite;
+  animation: akeemaTicker 22s linear infinite;
 }
 .shoutout-feed:hover .shoutout-marquee,
 .shoutout-feed:active .shoutout-marquee {
@@ -146,7 +147,7 @@
 .shoutout-item {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-size: 0.92rem;
   color: #f8fafc;
 }
@@ -156,8 +157,8 @@
 }
 .shoutout-sep {
   color: #f59e0b;
-  opacity: 0.7;
-  margin-left: 18px;
+  opacity: 0.75;
+  margin-left: 16px;
 }
 @keyframes akeemaTicker {
   0%   { transform: translateX(0); }
