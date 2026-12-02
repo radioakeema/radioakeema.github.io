@@ -36,12 +36,70 @@
     @keyframes blinkLive { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.92); } }
     .live-dot { display: inline-block; width: 13px; height: 13px; background-color: #FF3B30; border-radius: 50%; margin-right: 4px; animation: blinkLive 1.4s infinite ease-in-out; }
   </style>
+<style>
+.logo-flare-wrap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  -webkit-mask-image: url("logo_3d.png");
+  mask-image: url("logo_3d.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+.logo-flare-wrap img {
+  display: block;
+}
+.logo-flare-wrap::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 75%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 223, 128, 0.35) 45%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 210, 90, 0.35) 55%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: akeemaSweep 4.8s ease-in-out infinite;
+}
+.logo-flare-wrap::after {
+  content: "";
+  position: absolute;
+  top: 14%;
+  right: 18%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,215,100,0.45) 40%, rgba(255,215,100,0) 75%);
+  opacity: 0;
+  pointer-events: none;
+  animation: akeemaGlint 4.8s ease-in-out infinite;
+}
+@keyframes akeemaSweep {
+  0%, 45% { left: -120%; }
+  75%, 100% { left: 160%; }
+}
+@keyframes akeemaGlint {
+  0%, 55%, 85%, 100% { opacity: 0; transform: scale(0.5); }
+  68% { opacity: 0.95; transform: scale(1.25); }
+}
+</style>
 </head>
 <body>
   <div class="topbar"></div>
   <div class="wrapper">
     <header>
-      <img src="logo_3d.png" alt="Radio Akeema" class="logo-img">
+      <div class="logo-flare-wrap"><img src="logo_3d.png" alt="Radio Akeema" class="logo-img"></div>
       <div class="header-info">
         <div class="tagline">De brug tussen Binnenland, Paramaribo &amp; Diaspora</div>
         <div class="sub-tagline">24/7 nieuws, cultuur en muziek — lichtgewicht en overal te beluisteren.</div>
