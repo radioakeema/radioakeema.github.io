@@ -94,6 +94,45 @@
   68% { opacity: 0.95; transform: scale(1.25); }
 }
 </style>
+<style>
+.shoutout-card { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.12); text-align: left; }
+.shoutout-card h2 { font-size: 1.15rem; margin-bottom: 6px; }
+.shoutout-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.shoutout-row { display: flex; gap: 10px; }
+.shoutout-row input { flex: 1; min-width: 0; }
+.shoutout-form input, .shoutout-form textarea {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+.shoutout-form textarea { resize: vertical; min-height: 68px; }
+.shoutout-btn {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0f172a;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.shoutout-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.shoutout-status { font-size: 0.85rem; margin-top: 4px; color: #fbbf24; min-height: 18px; }
+.shoutout-feed { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; }
+.shoutout-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid #f59e0b;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+}
+.shoutout-meta { font-weight: 700; font-size: 0.82rem; color: #fbbf24; margin-bottom: 3px; }
+@media (max-width: 520px) { .shoutout-row { flex-direction: column; } }
+</style>
 </head>
 <body>
   <div class="topbar"></div>
@@ -122,7 +161,83 @@
         <div class="card">
           <h2>💬 Stuur een spraakbericht</h2>
           <p style="font-size: 0.92rem; color: var(--muted); margin-top: 0; line-height: 1.5;">Heb je nieuws uit jouw dorp in het binnenland, Paramaribo of vanuit de diaspora?</p>
-          <a class="btn btn-wa" href="https://://whatsapp.com/send?phone=5978545649&text=Odi%20Radio%20Akeema!%20Hier%20is%20mijn%20bericht%20voor%20de%20studio:" target="_blank" rel="noopener">📲 Stuur bericht via WhatsApp</a>
+                    <a class="btn btn-wa" href="https://whatsapp.com:" target="_blank" rel="noopener">📲 Stuur bericht via WhatsApp</a>
+
+          <div class="shoutout-card">
+            <h2>📣 Groeten &amp; Shoutouts</h2>
+            <p style="font-size: 0.9rem; color: var(--muted); margin-top: 0;">Stuur een groet voor op de website! Na controle door de studio verschijnt jouw bericht hieronder.</p>
+            <form class="shoutout-form" id="shoutoutForm">
+              <div class="shoutout-row">
+                <input type="text" id="soNaam" placeholder="Jouw naam" maxlength="40" required>
+                <input type="text" id="soLocatie" placeholder="Dorp / Stad (bijv. Moengo, NL)" maxlength="40" required>
+              </div>
+              <textarea id="soBericht" placeholder="Typ hier je groet of bericht..." maxlength="240" required></textarea>
+              <button type="submit" class="shoutout-btn" id="soSubmit">✉️ Verstuur Shoutout</button>
+              <div class="shoutout-status" id="soStatus"></div>
+            </form>
+            <div class="shoutout-feed" id="shoutoutFeed">
+              <div style="font-size: 0.85rem; color: var(--muted);">Groeten laden...</div>
+            </div>
+          </div>
+
+          <script>
+            (function() {
+              const SHOUTOUT_API = "https://script.google.com/macros/s/AKfycbylEeAgj-mQ5Ce8vrOKZpup0U6WN32KCmqDyo_LaSeShauRYhmH_AQ2jnyRjQ9iIGWzNw/exec";
+              const feedEl = document.getElementById("shoutoutFeed");
+              const formEl = document.getElementById("shoutoutForm");
+              const statusEl = document.getElementById("soStatus");
+              const btnEl = document.getElementById("soSubmit");
+
+              function escapeHtml(str) {
+                return String(str || "").replace(/[&<>"']/g, s => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]));
+              }
+
+              async function loadShoutouts() {
+                try {
+                  const res = await fetch(SHOUTOUT_API);
+                  const items = await res.json();
+                  if (!items.length) {
+                    feedEl.innerHTML = '<div style="font-size: 0.85rem; color: var(--muted);">Nog geen goedgekeurde groeten. Stuur als eerste een groet!</div>';
+                    return;
+                  }
+                  feedEl.innerHTML = items.map(item =>
+                    '<div class="shoutout-item">' +
+                      '<div class="shoutout-meta">' + escapeHtml(item.naam) + ' — ' + escapeHtml(item.locatie) + '</div>' +
+                      '<div>' + escapeHtml(item.bericht) + '</div>' +
+                    '</div>'
+                  ).join("");
+                } catch (err) {
+                  feedEl.innerHTML = '<div style="font-size: 0.85rem; color: var(--muted);">Groeten tijdelijk niet beschikbaar.</div>';
+                }
+              }
+
+              formEl.addEventListener("submit", async function(e) {
+                e.preventDefault();
+                btnEl.disabled = true;
+                statusEl.textContent = "Bezig met versturen...";
+                try {
+                  await fetch(SHOUTOUT_API, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                      naam: document.getElementById("soNaam").value.trim(),
+                      locatie: document.getElementById("soLocatie").value.trim(),
+                      bericht: document.getElementById("soBericht").value.trim()
+                    })
+                  });
+                  formEl.reset();
+                  statusEl.textContent = "✅ Bedankt! Je groet staat klaar voor goedkeuring door de studio.";
+                } catch (err) {
+                  statusEl.textContent = "❌ Verzenden mislukt. Probeer het opnieuw.";
+                } finally {
+                  btnEl.disabled = false;
+                }
+              });
+
+              loadShoutouts();
+            })();
+          </script>
         </div>
       </div>
       <div class="col">
