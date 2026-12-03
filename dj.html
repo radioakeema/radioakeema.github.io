@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Radio Akeema — Live Studio & Presentator</title>
   <link rel="icon" type="image/png" href="logo_3d.png" />
-  <script src="https://socket.io"></script>
   <style>
     :root {
       --bg-main: #07111e;
@@ -33,10 +32,7 @@
       padding: 20px 16px 40px;
     }
 
-    .container {
-      width: 100%;
-      max-width: 1020px;
-    }
+    .container { width: 100%; max-width: 1020px; }
 
     header {
       display: flex;
@@ -49,57 +45,22 @@
       margin-bottom: 20px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 14px; }
     .brand img {
-      width: 54px;
-      height: 54px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1px solid var(--border);
+      width: 54px; height: 54px; border-radius: 12px;
+      object-fit: cover; border: 1px solid var(--border);
     }
+    .brand h1 { font-size: 1.35rem; color: var(--gold); line-height: 1.2; }
+    .brand p { font-size: 0.85rem; color: var(--text-muted); }
 
-    .brand h1 {
-      font-size: 1.35rem;
-      color: var(--gold);
-      line-height: 1.2;
-    }
-
-    .brand p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .status-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    .status-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .badge {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: var(--bg-card); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 6px;
     }
 
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #64748b;
-    }
-
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; }
     .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .dot.live { background: var(--red); box-shadow: 0 0 10px var(--red); animation: pulse 1.2s infinite; }
 
@@ -116,25 +77,13 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
-    /* COMPACT TOP LOGIN BAR */
-    .login-bar {
-      margin-bottom: 20px;
-      border-left: 4px solid var(--gold);
-    }
-
+    /* TOP LOGIN BAR */
+    .login-bar { margin-bottom: 20px; border-left: 4px solid var(--gold); }
     .login-bar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
     }
-
-    .login-bar-header h2 {
-      font-size: 1.05rem;
-      color: var(--gold);
-    }
+    .login-bar-header h2 { font-size: 1.05rem; color: var(--gold); }
 
     .login-inline-form {
       display: grid;
@@ -142,10 +91,7 @@
       gap: 10px;
       align-items: center;
     }
-
-    @media (max-width: 780px) {
-      .login-inline-form { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 780px) { .login-inline-form { grid-template-columns: 1fr; } }
 
     .logged-in-strip {
       display: none;
@@ -156,191 +102,110 @@
     }
 
     label {
-      display: block;
-      font-size: 0.83rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      font-weight: 600;
+      display: block; font-size: 0.83rem; color: var(--text-muted);
+      margin-bottom: 6px; font-weight: 600;
     }
-
     .form-group { margin-bottom: 14px; }
 
     input[type="text"], input[type="password"], select {
-      width: 100%;
-      padding: 10px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 0.92rem;
-      outline: none;
+      width: 100%; padding: 10px 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-input);
+      color: var(--text-main); font-size: 0.92rem; outline: none;
     }
-
     input:focus, select:focus { border-color: var(--gold); }
 
     .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      cursor: pointer;
+      display: flex; align-items: center; gap: 6px; font-size: 0.82rem;
+      color: var(--text-muted); white-space: nowrap; cursor: pointer;
     }
 
     .btn {
-      padding: 11px 16px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      padding: 11px 16px; border: none; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer;
+      transition: 0.2s ease; display: inline-flex;
+      align-items: center; justify-content: center; gap: 8px;
     }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-full { width: 100%; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-gold { background: var(--gold); color: #07111e; }
     .btn-gold:hover:not(:disabled) { background: var(--gold-hover); }
-
     .btn-green { background: var(--green); color: #fff; }
     .btn-green:hover:not(:disabled) { filter: brightness(1.1); }
-
     .btn-red { background: var(--red); color: #fff; }
     .btn-red:hover:not(:disabled) { filter: brightness(1.1); }
-
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-    }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
     .btn-outline:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
-
     .btn-sm { padding: 8px 13px; font-size: 0.82rem; }
 
-    .error-msg {
-      color: #f87171;
-      font-size: 0.83rem;
-      margin-top: 8px;
-    }
+    .error-msg { color: #f87171; font-size: 0.85rem; margin-top: 8px; font-weight: 600; }
 
-    /* MAIN STUDIO GRID (ALWAYS VISIBLE) */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 780px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
+    /* MAIN 2-COLUMN STUDIO */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
     }
-
-    .panel-header h2 {
-      font-size: 1.12rem;
-      color: var(--gold);
-    }
-
+    .panel-header h2 { font-size: 1.12rem; color: var(--gold); }
     .tag {
-      font-size: 0.75rem;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: rgba(245, 183, 39, 0.15);
-      color: var(--gold);
-      font-weight: 600;
+      font-size: 0.75rem; padding: 3px 9px; border-radius: 6px;
+      background: rgba(245, 183, 39, 0.15); color: var(--gold); font-weight: 600;
     }
 
     /* VU METER */
     .vu-wrap { margin: 14px 0; }
-
     .vu-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      display: flex; justify-content: space-between; font-size: 0.82rem;
+      color: var(--text-muted); margin-bottom: 6px;
     }
-
     .vu-track {
-      width: 100%;
-      height: 16px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
+      width: 100%; height: 18px; background: var(--bg-input);
+      border: 1px solid var(--border); border-radius: 999px; overflow: hidden;
     }
-
     .vu-fill {
-      height: 100%;
-      width: 0%;
+      height: 100%; width: 0%;
       background: linear-gradient(90deg, #16a34a 0%, #eab308 75%, #dc2626 100%);
-      transition: width 0.08s linear;
+      transition: width 0.06s linear;
     }
 
-    .controls-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
+    .controls-row { display: flex; gap: 10px; margin-top: 16px; }
     .controls-row .btn { flex: 1; }
 
-    /* INTERVIEW / GUEST BOX */
-    .invite-box {
+    .info-box {
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 13px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.5;
       margin-bottom: 14px;
     }
 
-    .invite-row {
+    .info-box strong { color: var(--text-main); }
+
+    .step-list {
+      list-style: none;
       display: flex;
-      gap: 8px;
-      margin-top: 6px;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
     }
 
-    .guest-status {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(22, 163, 74, 0.08);
+    .step-list li {
+      background: rgba(255, 255, 255, 0.02);
       border: 1px solid var(--border);
-      padding: 12px 14px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
+      padding: 9px 12px;
+      border-radius: 9px;
     }
 
     .monitor-bar {
-      margin-top: 20px;
-      padding: 16px 20px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
+      margin-top: 20px; padding: 16px 20px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 12px;
     }
-
     audio { height: 36px; max-width: 100%; }
   </style>
 </head>
@@ -358,31 +223,31 @@
       <div class="status-bar">
         <div class="badge">
           <span id="serverDot" class="dot"></span>
-          <span id="serverStatusText">Studio verbinden...</span>
+          <span id="serverStatusText">Studio controleren...</span>
         </div>
         <div class="badge">
           <span id="onAirDot" class="dot"></span>
-          <span id="onAirText">OFF AIR</span>
+          <span id="onAirText">OFF AIR (RadioBOSS AutoDJ)</span>
         </div>
         <div class="badge" id="surinameClock">🇸🇷 --:--</div>
       </div>
     </header>
 
-    <!-- PRESENTATOR LOGIN BAR (TOP) -->
+    <!-- TOP LOGIN BAR -->
     <section class="card login-bar">
       <div id="loginBox">
         <div class="login-bar-header">
-          <h2>🔐 Presentator Login (Log in om live te gaan)</h2>
-          <span style="font-size: 0.8rem; color: var(--text-muted);">Je kunt je microfoon hieronder alvast testen</span>
+          <h2>🔐 Presentator Login (Log in om Solo Live te gaan)</h2>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Je Mic VU Meter werkt hieronder direct</span>
         </div>
         <form id="loginForm" class="login-inline-form">
-          <input type="text" id="username" placeholder="Gebruikersnaam (bijv. dj_akeema)" required />
+          <input type="text" id="username" placeholder="Gebruikersnaam" required />
           <input type="password" id="password" placeholder="Wachtwoord" required />
           <label class="checkbox-row">
             <input type="checkbox" id="rememberMe" checked />
             Onthoud mij
           </label>
-          <button type="submit" class="btn btn-gold">🔓 INLOGGEN</button>
+          <button type="submit" id="loginSubmitBtn" class="btn btn-gold">🔓 INLOGGEN</button>
         </form>
         <div id="loginError" class="error-msg"></div>
       </div>
@@ -391,12 +256,32 @@
         <div>
           <strong>🎙️ Ingelogd als: <span id="djDisplayName" style="color: var(--gold);">Presentator</span></strong>
           <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 12px;">
-            Uitzendtijd: <strong id="liveTimer">00:00:00</strong>
+            Live Duur: <strong id="liveTimer">00:00:00</strong>
           </span>
         </div>
         <button id="logoutBtn" class="btn btn-outline btn-sm">Uitloggen</button>
       </div>
     </section>
 
-    <!-- MAIN STUDIO: SOLO MIC VU METER + 2-WAY INTERVIEW SIDE-BY-SIDE -->
+    <!-- SIDE-BY-SIDE: SOLO MIC VU METER & 2-WAY INTERVIEW -->
     <section class="grid-2">
+      <!-- LEFT: SOLO LIVE & MIC VU METER -->
+      <div class="card">
+        <div class="panel-header">
+          <h2>🎙️ Solo Live &amp; Mic VU Meter</h2>
+          <span class="tag">/live-ws -> Icecast</span>
+        </div>
+
+        <div class="form-group">
+          <label for="micSelect">Selecteer Microfoon / Audio Interface</label>
+          <select id="micSelect">
+            <option value="">Microfoon laden...</option>
+          </select>
+        </div>
+
+        <div class="vu-wrap">
+          <div class="vu-label">
+            <span>Live Microfoon VU Meter</span>
+            <span id="micDbText">0%</span>
+          </div>
+          <div class="vu-track">
