@@ -7,205 +7,84 @@
   <link rel="icon" type="image/png" href="logo_3d.png" />
   <style>
     :root {
-      --bg-main: #07111e;
-      --bg-card: #0e1d30;
-      --bg-input: #081321;
-      --border: #1e3552;
-      --gold: #f5b727;
-      --gold-hover: #ffca47;
-      --green: #16a34a;
-      --red: #dc2626;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
+      --bg-main: #07111e; --bg-card: #0e1d30; --bg-input: #081321;
+      --border: #1e3552; --gold: #f5b727; --gold-hover: #ffca47;
+      --green: #16a34a; --red: #dc2626; --text-main: #f1f5f9; --text-muted: #94a3b8;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at top, #10243e 0%, var(--bg-main) 65%);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px 16px 40px;
+      color: var(--text-main); min-height: 100vh; display: flex;
+      flex-direction: column; align-items: center; padding: 20px 16px 40px;
     }
-
     .container { width: 100%; max-width: 1020px; }
-
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; padding-bottom: 18px;
+      border-bottom: 1px solid var(--border); margin-bottom: 20px;
     }
-
     .brand { display: flex; align-items: center; gap: 14px; }
-    .brand img {
-      width: 54px; height: 54px; border-radius: 12px;
-      object-fit: cover; border: 1px solid var(--border);
-    }
+    .brand img { width: 54px; height: 54px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border); }
     .brand h1 { font-size: 1.35rem; color: var(--gold); line-height: 1.2; }
     .brand p { font-size: 0.85rem; color: var(--text-muted); }
-
     .status-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .badge {
       padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
       background: var(--bg-card); border: 1px solid var(--border);
       display: inline-flex; align-items: center; gap: 6px;
     }
-
     .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; }
     .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .dot.live { background: var(--red); box-shadow: 0 0 10px var(--red); animation: pulse 1.2s infinite; }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
-
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
     .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 22px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px 22px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
-
-    /* TOP LOGIN BAR */
     .login-bar { margin-bottom: 20px; border-left: 4px solid var(--gold); }
-    .login-bar-header {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
-    }
+    .login-bar-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .login-bar-header h2 { font-size: 1.05rem; color: var(--gold); }
-
-    .login-inline-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto auto;
-      gap: 10px;
-      align-items: center;
-    }
+    .login-inline-form { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 10px; align-items: center; }
     @media (max-width: 780px) { .login-inline-form { grid-template-columns: 1fr; } }
-
-    .logged-in-strip {
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    label {
-      display: block; font-size: 0.83rem; color: var(--text-muted);
-      margin-bottom: 6px; font-weight: 600;
-    }
+    .logged-in-strip { display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    label { display: block; font-size: 0.83rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
     .form-group { margin-bottom: 14px; }
-
     input[type="text"], input[type="password"], select {
-      width: 100%; padding: 10px 13px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--bg-input);
-      color: var(--text-main); font-size: 0.92rem; outline: none;
+      width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-input); color: var(--text-main); font-size: 0.92rem; outline: none;
     }
     input:focus, select:focus { border-color: var(--gold); }
-
-    .checkbox-row {
-      display: flex; align-items: center; gap: 6px; font-size: 0.82rem;
-      color: var(--text-muted); white-space: nowrap; cursor: pointer;
-    }
-
+    .checkbox-row { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text-muted); white-space: nowrap; cursor: pointer; }
     .btn {
-      padding: 11px 16px; border: none; border-radius: 10px;
-      font-size: 0.9rem; font-weight: 700; cursor: pointer;
-      transition: 0.2s ease; display: inline-flex;
-      align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 16px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 700;
+      cursor: pointer; transition: 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-gold { background: var(--gold); color: #07111e; }
     .btn-gold:hover:not(:disabled) { background: var(--gold-hover); }
     .btn-green { background: var(--green); color: #fff; }
-    .btn-green:hover:not(:disabled) { filter: brightness(1.1); }
     .btn-red { background: var(--red); color: #fff; }
-    .btn-red:hover:not(:disabled) { filter: brightness(1.1); }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
     .btn-outline:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
     .btn-sm { padding: 8px 13px; font-size: 0.82rem; }
-
     .error-msg { color: #f87171; font-size: 0.85rem; margin-top: 8px; font-weight: 600; }
-
-    /* MAIN 2-COLUMN STUDIO */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    .panel-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
-    }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .panel-header h2 { font-size: 1.12rem; color: var(--gold); }
-    .tag {
-      font-size: 0.75rem; padding: 3px 9px; border-radius: 6px;
-      background: rgba(245, 183, 39, 0.15); color: var(--gold); font-weight: 600;
-    }
-
-    /* VU METER */
+    .tag { font-size: 0.75rem; padding: 3px 9px; border-radius: 6px; background: rgba(245, 183, 39, 0.15); color: var(--gold); font-weight: 600; }
     .vu-wrap { margin: 14px 0; }
-    .vu-label {
-      display: flex; justify-content: space-between; font-size: 0.82rem;
-      color: var(--text-muted); margin-bottom: 6px;
-    }
-    .vu-track {
-      width: 100%; height: 18px; background: var(--bg-input);
-      border: 1px solid var(--border); border-radius: 999px; overflow: hidden;
-    }
-    .vu-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #16a34a 0%, #eab308 75%, #dc2626 100%);
-      transition: width 0.06s linear;
-    }
-
+    .vu-label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; }
+    .vu-track { width: 100%; height: 18px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .vu-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #16a34a 0%, #eab308 75%, #dc2626 100%); transition: width 0.06s linear; }
     .controls-row { display: flex; gap: 10px; margin-top: 16px; }
     .controls-row .btn { flex: 1; }
-
-    .info-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px;
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      line-height: 1.5;
-      margin-bottom: 14px;
-    }
-
+    .info-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 13px; font-size: 0.86rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px; }
     .info-box strong { color: var(--text-main); }
-
-    .step-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      font-size: 0.86rem;
-      margin-bottom: 14px;
-    }
-
-    .step-list li {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid var(--border);
-      padding: 9px 12px;
-      border-radius: 9px;
-    }
-
-    .monitor-bar {
-      margin-top: 20px; padding: 16px 20px;
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 14px; display: flex; align-items: center;
-      justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    }
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 0.86rem; margin-bottom: 14px; }
+    .step-list li { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); padding: 9px 12px; border-radius: 9px; }
+    .monitor-bar { margin-top: 20px; padding: 16px 20px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
     audio { height: 36px; max-width: 100%; }
   </style>
 </head>
@@ -219,21 +98,13 @@
           <p>De brug tussen Binnenland, Paramaribo &amp; Diaspora</p>
         </div>
       </div>
-
       <div class="status-bar">
-        <div class="badge">
-          <span id="serverDot" class="dot"></span>
-          <span id="serverStatusText">Studio controleren...</span>
-        </div>
-        <div class="badge">
-          <span id="onAirDot" class="dot"></span>
-          <span id="onAirText">OFF AIR (RadioBOSS AutoDJ)</span>
-        </div>
+        <div class="badge"><span id="serverDot" class="dot"></span><span id="serverStatusText">Studio controleren...</span></div>
+        <div class="badge"><span id="onAirDot" class="dot"></span><span id="onAirText">OFF AIR (RadioBOSS AutoDJ)</span></div>
         <div class="badge" id="surinameClock">🇸🇷 --:--</div>
       </div>
     </header>
 
-    <!-- TOP LOGIN BAR -->
     <section class="card login-bar">
       <div id="loginBox">
         <div class="login-bar-header">
@@ -243,45 +114,49 @@
         <form id="loginForm" class="login-inline-form">
           <input type="text" id="username" placeholder="Gebruikersnaam" required />
           <input type="password" id="password" placeholder="Wachtwoord" required />
-          <label class="checkbox-row">
-            <input type="checkbox" id="rememberMe" checked />
-            Onthoud mij
-          </label>
+          <label class="checkbox-row"><input type="checkbox" id="rememberMe" checked /> Onthoud mij</label>
           <button type="submit" id="loginSubmitBtn" class="btn btn-gold">🔓 INLOGGEN</button>
         </form>
         <div id="loginError" class="error-msg"></div>
       </div>
-
       <div id="loggedInBox" class="logged-in-strip">
         <div>
           <strong>🎙️ Ingelogd als: <span id="djDisplayName" style="color: var(--gold);">Presentator</span></strong>
-          <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 12px;">
-            Live Duur: <strong id="liveTimer">00:00:00</strong>
-          </span>
+          <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 12px;">Live Duur: <strong id="liveTimer">00:00:00</strong></span>
         </div>
         <button id="logoutBtn" class="btn btn-outline btn-sm">Uitloggen</button>
       </div>
     </section>
 
-    <!-- SIDE-BY-SIDE: SOLO MIC VU METER & 2-WAY INTERVIEW -->
     <section class="grid-2">
-      <!-- LEFT: SOLO LIVE & MIC VU METER -->
       <div class="card">
         <div class="panel-header">
           <h2>🎙️ Solo Live &amp; Mic VU Meter</h2>
           <span class="tag">/live-ws -> Icecast</span>
         </div>
-
         <div class="form-group">
           <label for="micSelect">Selecteer Microfoon / Audio Interface</label>
-          <select id="micSelect">
-            <option value="">Microfoon laden...</option>
-          </select>
+          <select id="micSelect"><option value="">Microfoon laden...</option></select>
         </div>
-
         <div class="vu-wrap">
-          <div class="vu-label">
-            <span>Live Microfoon VU Meter</span>
-            <span id="micDbText">0%</span>
-          </div>
-          <div class="vu-track">
+          <div class="vu-label"><span>Live Microfoon VU Meter</span><span id="micDbText">0%</span></div>
+          <div class="vu-track"><div id="micVuFill" class="vu-fill"></div></div>
+        </div>
+        <div class="info-box">
+          Zodra je op <strong>START SOLO LIVE</strong> klikt, schakelt RadioBOSS automatisch over naar jouw microfoon op <code>/live</code>. Bij <strong>STOP</strong> keert de muziek direct terug.
+        </div>
+        <div class="controls-row">
+          <button id="testMicBtn" class="btn btn-outline">🎤 Activeer Mic</button>
+          <button id="muteMicBtn" class="btn btn-outline" style="display:none;">🔇 Dempen</button>
+          <button id="goLiveBtn" class="btn btn-green" disabled>🔴 START SOLO LIVE</button>
+          <button id="stopLiveBtn" class="btn btn-red" style="display:none;">⏹️ STOP SOLO LIVE</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-header">
+          <h2>📞 2-Way Live Interview</h2>
+          <span class="tag">Breakaway Line 2 VOX</span>
+        </div>
+        <div class="info-box">
+          <strong>Automatische 2-Way Studio Switch:</strong><br/>
