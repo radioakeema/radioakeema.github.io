@@ -54,7 +54,6 @@
       width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--bg-input); color: var(--text-main); font-size: 0.92rem; outline: none;
     }
-    input:focus, select:focus { border-color: var(--gold); }
     .checkbox-row { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text-muted); white-space: nowrap; cursor: pointer; }
     .btn {
       padding: 11px 16px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 700;
@@ -62,11 +61,9 @@
     }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-gold { background: var(--gold); color: #07111e; }
-    .btn-gold:hover:not(:disabled) { background: var(--gold-hover); }
     .btn-green { background: var(--green); color: #fff; }
     .btn-red { background: var(--red); color: #fff; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
-    .btn-outline:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
     .btn-sm { padding: 8px 13px; font-size: 0.82rem; }
     .error-msg { color: #f87171; font-size: 0.85rem; margin-top: 8px; font-weight: 600; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -100,17 +97,13 @@
       </div>
       <div class="status-bar">
         <div class="badge"><span id="serverDot" class="dot"></span><span id="serverStatusText">Studio controleren...</span></div>
-        <div class="badge"><span id="onAirDot" class="dot"></span><span id="onAirText">OFF AIR (RadioBOSS AutoDJ)</span></div>
+        <div class="badge"><span id="onAirDot" class="dot"></span><span id="onAirText">OFF AIR (RadioBOSS)</span></div>
         <div class="badge" id="surinameClock">🇸🇷 --:--</div>
       </div>
     </header>
-
     <section class="card login-bar">
       <div id="loginBox">
-        <div class="login-bar-header">
-          <h2>🔐 Presentator Login (Log in om Solo Live te gaan)</h2>
-          <span style="font-size: 0.8rem; color: var(--text-muted);">Je Mic VU Meter werkt hieronder direct</span>
-        </div>
+        <div class="login-bar-header"><h2>🔐 Presentator Login</h2><span style="font-size:0.8rem;color:var(--text-muted)">Mic VU Meter werkt direct</span></div>
         <form id="loginForm" class="login-inline-form">
           <input type="text" id="username" placeholder="Gebruikersnaam" required />
           <input type="password" id="password" placeholder="Wachtwoord" required />
@@ -120,43 +113,91 @@
         <div id="loginError" class="error-msg"></div>
       </div>
       <div id="loggedInBox" class="logged-in-strip">
-        <div>
-          <strong>🎙️ Ingelogd als: <span id="djDisplayName" style="color: var(--gold);">Presentator</span></strong>
-          <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 12px;">Live Duur: <strong id="liveTimer">00:00:00</strong></span>
-        </div>
+        <div><strong>🎙️ Ingelogd als: <span id="djDisplayName" style="color:var(--gold)">Presentator</span></strong> <span style="color:var(--text-muted);font-size:0.85rem;margin-left:12px">Live Duur: <strong id="liveTimer">00:00:00</strong></span></div>
         <button id="logoutBtn" class="btn btn-outline btn-sm">Uitloggen</button>
       </div>
     </section>
 
     <section class="grid-2">
       <div class="card">
-        <div class="panel-header">
-          <h2>🎙️ Solo Live &amp; Mic VU Meter</h2>
-          <span class="tag">/live-ws -> Icecast</span>
-        </div>
-        <div class="form-group">
-          <label for="micSelect">Selecteer Microfoon / Audio Interface</label>
-          <select id="micSelect"><option value="">Microfoon laden...</option></select>
-        </div>
-        <div class="vu-wrap">
-          <div class="vu-label"><span>Live Microfoon VU Meter</span><span id="micDbText">0%</span></div>
-          <div class="vu-track"><div id="micVuFill" class="vu-fill"></div></div>
-        </div>
-        <div class="info-box">
-          Zodra je op <strong>START SOLO LIVE</strong> klikt, schakelt RadioBOSS automatisch over naar jouw microfoon op <code>/live</code>. Bij <strong>STOP</strong> keert de muziek direct terug.
-        </div>
+        <div class="panel-header"><h2>🎙️ Solo Live &amp; Mic VU Meter</h2><span class="tag">/live-ws -> Icecast</span></div>
+        <div class="form-group"><label for="micSelect">Selecteer Microfoon</label><select id="micSelect"><option value="">Microfoon laden...</option></select></div>
+        <div class="vu-wrap"><div class="vu-label"><span>Live Microfoon VU Meter</span><span id="micDbText">0%</span></div><div class="vu-track"><div id="micVuFill" class="vu-fill"></div></div></div>
+        <div class="info-box">Klik op <strong>START SOLO LIVE</strong> om over te schakelen naar jouw microfoon op <code>/live</code>.</div>
         <div class="controls-row">
           <button id="testMicBtn" class="btn btn-outline">🎤 Activeer Mic</button>
-          <button id="muteMicBtn" class="btn btn-outline" style="display:none;">🔇 Dempen</button>
+          <button id="muteMicBtn" class="btn btn-outline" style="display:none">🔇 Dempen</button>
           <button id="goLiveBtn" class="btn btn-green" disabled>🔴 START SOLO LIVE</button>
-          <button id="stopLiveBtn" class="btn btn-red" style="display:none;">⏹️ STOP SOLO LIVE</button>
+          <button id="stopLiveBtn" class="btn btn-red" style="display:none">⏹️ STOP SOLO LIVE</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="panel-header">
-          <h2>📞 2-Way Live Interview</h2>
-          <span class="tag">Breakaway Line 2 VOX</span>
-        </div>
-        <div class="info-box">
-          <strong>Automatische 2-Way Studio Switch:</strong><br/>
+        <div class="panel-header"><h2>📞 2-Way Live Interview</h2><span class="tag">Breakaway Line 2 VOX</span></div>
+        <div class="info-box"><strong>Automatische 2-Way Switch:</strong><br/>Je server luistert mee op <code>Line 2 (Breakaway Pipeline)</code>. Zodra jullie praten neemt de uitzending het gesprek live over.</div>
+        <ul class="step-list">
+          <li><strong>1.</strong> Routeer je gastgesprek naar <strong>Line 2 (Breakaway Pipeline)</strong>.</li>
+          <li><strong>2.</strong> Zodra jullie spreken schakelt RadioBOSS naar <strong>2-WAY CALL LIVE</strong>.</li>
+          <li><strong>3.</strong> Na <strong>8s stilte</strong> keert de 24/7 playlist terug.</li>
+        </ul>
+        <div class="controls-row"><button id="checkIcecastBtn" class="btn btn-outline">📡 Controleer Live Mount (/live)</button></div>
+        <div id="mountStatusMsg" style="font-size:0.83rem;color:var(--text-muted);margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section class="monitor-bar">
+      <div><strong>🎧 Live Web Stream Monitor</strong><p style="font-size:0.82rem;color:var(--text-muted)">Gebruik een koptelefoon tegen echo.</p></div>
+      <audio id="streamMonitorPlayer" controls preload="none"></audio>
+    </section>
+  </div>
+  <script>
+    const STUDIO_SERVER_URL = "https://regular-missions-easier-selling.trycloudflare.com";
+    const DEFAULT_STREAM_URL = "https://workplace-scenarios-union-favorite.trycloudflare.com/stream";
+    function updateClock(){try{document.getElementById("surinameClock").textContent="🇸🇷 "+new Date().toLocaleTimeString("nl-NL",{timeZone:"America/Paramaribo",hour:"2-digit",minute:"2-digit",second:"2-digit"})}catch(e){}}
+    setInterval(updateClock,1000);updateClock();
+    const serverDot=document.getElementById("serverDot"),serverStatusText=document.getElementById("serverStatusText"),onAirDot=document.getElementById("onAirDot"),onAirText=document.getElementById("onAirText");
+    document.getElementById("streamMonitorPlayer").src=DEFAULT_STREAM_URL;
+    (async()=>{try{const r=await fetch(STUDIO_SERVER_URL+"/auth?user=_p&pass=_p");if(r.status===401||r.status===200){serverDot.classList.add("online");serverStatusText.textContent="Studio Server Online"}else{serverStatusText.textContent="Server Fout ("+r.status+")"}}catch(e){serverStatusText.textContent="Studio Offline"}})();
+    if(localStorage.getItem("akeema_dj_user")){document.getElementById("username").value=localStorage.getItem("akeema_dj_user");document.getElementById("password").value=localStorage.getItem("akeema_dj_pass")||""}
+    let authUser="",authPass="",isLoggedIn=false;
+    document.getElementById("loginForm").addEventListener("submit",async(e)=>{
+      e.preventDefault();const err=document.getElementById("loginError"),btn=document.getElementById("loginSubmitBtn");err.textContent="";
+      const u=document.getElementById("username").value.trim(),p=document.getElementById("password").value;btn.disabled=true;btn.textContent="⏳...";
+      try{
+        const r=await fetch(STUDIO_SERVER_URL+"/auth?user="+encodeURIComponent(u)+"&pass="+encodeURIComponent(p)),d=await r.json();
+        if(r.ok&&d.ok){
+          authUser=u;authPass=p;isLoggedIn=true;
+          if(document.getElementById("rememberMe").checked){localStorage.setItem("akeema_dj_user",u);localStorage.setItem("akeema_dj_pass",p)}else{localStorage.removeItem("akeema_dj_user");localStorage.removeItem("akeema_dj_pass")}
+          document.getElementById("djDisplayName").textContent=d.user||u;document.getElementById("loginBox").style.display="none";document.getElementById("loggedInBox").style.display="flex";document.getElementById("goLiveBtn").disabled=false;if(!localStream)initMicrophone();
+        }else{err.textContent=d.error||"Ongeldige gebruikersnaam of wachtwoord."}
+      }catch(x){err.textContent="Kan Studio Server niet bereiken."}finally{btn.disabled=false;btn.textContent="🔓 INLOGGEN"}
+    });
+    document.getElementById("logoutBtn").addEventListener("click",()=>location.reload());
+    let localStream=null,audioCtx=null,mediaRecorder=null,liveWs=null,isMuted=false,isLive=false,liveSeconds=0,timerInterval=null;
+    async function initMicrophone(deviceId=null){
+      try{
+        if(localStream)localStream.getTracks().forEach(t=>t.stop());
+        localStream=await navigator.mediaDevices.getUserMedia(deviceId?{audio:{deviceId:{exact:deviceId}}}:{audio:true});
+        const devs=await navigator.mediaDevices.enumerateDevices(),sel=document.getElementById("micSelect");sel.innerHTML="";
+        devs.filter(d=>d.kind==="audioinput").forEach((d,i)=>{const o=document.createElement("option");o.value=d.deviceId;o.textContent=d.label||"Mic "+(i+1);if(deviceId&&d.deviceId===deviceId)o.selected=true;sel.appendChild(o)});
+        document.getElementById("testMicBtn").style.display="none";document.getElementById("muteMicBtn").style.display="inline-flex";
+        audioCtx=new(window.AudioContext||window.webkitAudioContext)();const src=audioCtx.createMediaStreamSource(localStream),an=audioCtx.createAnalyser();an.fftSize=256;src.connect(an);const arr=new Uint8Array(an.frequencyBinCount);
+        (function draw(){an.getByteFrequencyData(arr);let s=0;for(let i=0;i<arr.length;i++)s+=arr[i];const avg=Math.min(100,Math.round((s/arr.length)*1.6));document.getElementById("micVuFill").style.width=(isMuted?0:avg)+"%";document.getElementById("micDbText").textContent=(isMuted?0:avg)+"%";requestAnimationFrame(draw)})();
+      }catch(e){}
+    }
+    document.getElementById("testMicBtn").addEventListener("click",()=>initMicrophone());
+    document.getElementById("micSelect").addEventListener("change",(e)=>{if(e.target.value)initMicrophone(e.target.value)});
+    window.addEventListener("load",()=>initMicrophone());
+    document.getElementById("muteMicBtn").addEventListener("click",()=>{if(!localStream)return;isMuted=!isMuted;localStream.getAudioTracks().forEach(t=>(t.enabled=!isMuted));const b=document.getElementById("muteMicBtn");b.textContent=isMuted?"🎙️ Mic Aan":"🔇 Dempen";b.className=isMuted?"btn btn-gold":"btn btn-outline"});
+    document.getElementById("goLiveBtn").addEventListener("click",async()=>{
+      if(!isLoggedIn)return;if(!localStream)await initMicrophone();
+      liveWs=new WebSocket(STUDIO_SERVER_URL.replace(/^http/,"ws")+"/live-ws?user="+encodeURIComponent(authUser)+"&pass="+encodeURIComponent(authPass));liveWs.binaryType="arraybuffer";
+      liveWs.onopen=()=>{isLive=true;mediaRecorder=new MediaRecorder(localStream,{mimeType:"audio/webm;codecs=opus"});mediaRecorder.ondataavailable=async(e)=>{if(e.data.size>0&&liveWs&&liveWs.readyState===WebSocket.OPEN)liveWs.send(await e.data.arrayBuffer())};mediaRecorder.start(250);document.getElementById("goLiveBtn").style.display="none";document.getElementById("stopLiveBtn").style.display="inline-flex";onAirDot.classList.add("live");onAirText.textContent="ON AIR — SOLO LIVE";liveSeconds=0;timerInterval=setInterval(()=>{liveSeconds++;document.getElementById("liveTimer").textContent=String(Math.floor(liveSeconds/3600)).padStart(2,"0")+":"+String(Math.floor((liveSeconds%3600)/60)).padStart(2,"0")+":"+String(liveSeconds%60).padStart(2,"0")},1000)};
+      liveWs.onclose=()=>stopUi();liveWs.onerror=()=>{alert("WebSocket mislukt.");stopUi()};
+    });
+    document.getElementById("stopLiveBtn").addEventListener("click",()=>{if(liveWs)liveWs.close();stopUi()});
+    function stopUi(){isLive=false;if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();document.getElementById("stopLiveBtn").style.display="none";document.getElementById("goLiveBtn").style.display="inline-flex";onAirDot.classList.remove("live");onAirText.textContent="OFF AIR (RadioBOSS)";clearInterval(timerInterval)}
+    document.getElementById("checkIcecastBtn").addEventListener("click",async()=>{const m=document.getElementById("mountStatusMsg");m.textContent="⏳...";try{const r=await fetch(STUDIO_SERVER_URL+"/status-json.xsl"),j=await r.json(),s=j?.icestats?.source,l=Array.isArray(s)?s:s?[s]:[];if(l.find(x=>(x.listenurl||"").endsWith("/live"))){m.style.color="#4ade80";m.textContent="✅ /live mount ACTIEF!"}else{m.style.color="var(--text-muted)";m.textContent="ℹ️ /live mount stand-by (RadioBOSS actief)."}}catch(e){m.style.color="#f87171";m.textContent="⚠️ Fout bij status."}});
+  </script>
+</body>
+</html>
