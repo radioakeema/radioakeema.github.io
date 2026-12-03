@@ -324,20 +324,42 @@
         }, 12000);
       }
     }
+    function zetTrackTitel(titel) {
+      if (!titel) return;
+      huidigeTrack = titel.trim();
+      var trackEl = document.getElementById("track-naam");
+      if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
+    }
+
+    function leesStatusHtml() {
+      fetch(getStreamUrl("/status.xsl") + "?t=" + Date.now())
+        .then(function(r) { return r.text(); })
+        .then(function(txt) {
+          var idx = txt.indexOf(actieveMount + "</code>");
+          if (idx === -1) idx = txt.indexOf(actieveMount);
+          if (idx === -1) return;
+          var sub = txt.substring(idx);
+          var pIdx = sub.indexOf("playlist-container");
+          if (pIdx === -1) return;
+          var doc = new DOMParser().parseFromString(sub.substring(pIdx), "text/html");
+          var cells = doc.querySelectorAll("tbody tr:first-child td");
+          if (cells.length > 0) {
+            var titel = cells[cells.length - 1].textContent.trim();
+            if (titel) zetTrackTitel(titel);
+          }
+        }).catch(function() {});
+    }
 
     function updateMetadata() {
       fetch(getStreamUrl("/status-json.xsl") + "?t=" + Date.now())
         .then(function(r) { return r.json(); })
         .then(function(data) {
-          if (!data || !data.icestats || !data.icestats.source) return;
+          if (!data || !data.icestats || !data.icestats.source) { leesStatusHtml(); return; }
           var sources = Array.isArray(data.icestats.source) ? data.icestats.source : [data.icestats.source];
           var current = sources.find(function(src) { return src.listenurl && src.listenurl.indexOf(actieveMount) !== -1; }) || sources[0];
-          var metaTitel = current && (current.title || current.yp_currently_playing || (current.artist ? (current.artist + " - " + current.title) : "")); if (metaTitel) {
-            huidigeTrack = metaTitel;
-            var trackEl = document.getElementById("track-naam");
-            if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
-          }
-        }).catch(function() {});
+          var metaTitel = current && (current.title || current.yp_currently_playing);
+          if (metaTitel) { zetTrackTitel(metaTitel); } else { leesStatusHtml(); }
+        }).catch(function() { leesStatusHtml(); });
     }
 
     document.addEventListener("DOMContentLoaded", function() {
