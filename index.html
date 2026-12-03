@@ -197,6 +197,12 @@
       padding: 2px 7px; border-radius: 999px; margin-left: 6px; letter-spacing: 0.04em;
     }
   </style>
+<style>
+.arch-item { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; border-left: 3px solid var(--gold); }
+.arch-title { font-weight: 700; font-size: 0.92rem; color: #f8fafc; }
+.arch-date { font-size: 0.8rem; color: var(--muted); margin: 2px 0 6px; }
+.arch-item audio { height: 34px; margin-top: 2px; }
+</style>
 </head>
 <body>
   <div class="topbar"></div>
@@ -494,6 +500,21 @@
           document.getElementById("srRates").textContent = "1 USD = " + usdSrd + " SRD • 1 EUR = " + eurSrd + " SRD";
         }
       }).catch(() => { document.getElementById("srRates").textContent = "SRD Actueel"; });
+  </script>
+  <script>
+    fetch("opnames.json?v=" + Date.now())
+      .then(r => r.json())
+      .then(list => {
+        const el = document.getElementById("archief-lijst");
+        if (!el || !Array.isArray(list) || list.length === 0) return;
+        el.innerHTML = list.map(item =>
+          '<div class="arch-item">' +
+            '<div class="arch-title">🎙️ ' + item.titel + '</div>' +
+            '<div class="arch-date">' + item.datum + '</div>' +
+            '<audio controls preload="none" src="' + item.bestand + '"></audio>' +
+          '</div>'
+        ).join("");
+      }).catch(() => {});
   </script>
 </body>
 </html>
