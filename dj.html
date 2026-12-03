@@ -124,6 +124,16 @@
         <div class="form-group"><label for="micSelect">Selecteer Microfoon</label><select id="micSelect"><option value="">Microfoon laden...</option></select></div>
         <div class="vu-wrap"><div class="vu-label"><span>Live Microfoon VU Meter</span><span id="micDbText">0%</span></div><div class="vu-track"><div id="micVuFill" class="vu-fill"></div></div></div>
         <div class="info-box">Klik op <strong>START SOLO LIVE</strong> om over te schakelen naar jouw microfoon op <code>/live</code>.</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:0.84rem;color:#94a3b8;">
+          <span>⏱️ Online Stream Vertraging (Cue Timer):</span>
+          <div><input type="number" id="streamDelaySec" min="0" max="60" value="12" style="width:70px;padding:5px 8px;text-align:center;" /> sec</div>
+        </div>
+        <div id="cueBanner" style="display:none;padding:12px;border-radius:10px;font-weight:700;text-align:center;margin-bottom:12px;border:1px solid #f5b727;background:rgba(245,183,39,0.16);color:#f5b727;"></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:0.84rem;color:#94a3b8;">
+          <span>⏱️ Online Stream Vertraging (Cue Timer):</span>
+          <div><input type="number" id="streamDelaySec" min="0" max="60" value="12" style="width:70px;padding:5px 8px;text-align:center;" /> sec</div>
+        </div>
+        <div id="cueBanner" style="display:none;padding:12px;border-radius:10px;font-weight:700;text-align:center;margin-bottom:12px;border:1px solid #f5b727;background:rgba(245,183,39,0.16);color:#f5b727;"></div>
         <div class="controls-row">
           <button id="testMicBtn" class="btn btn-outline">🎤 Activeer Mic</button>
           <button id="muteMicBtn" class="btn btn-outline" style="display:none">🔇 Dempen</button>
@@ -198,6 +208,41 @@
     document.getElementById("stopLiveBtn").addEventListener("click",()=>{if(liveWs)liveWs.close();stopUi()});
     function stopUi(){isLive=false;if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();document.getElementById("stopLiveBtn").style.display="none";document.getElementById("goLiveBtn").style.display="inline-flex";onAirDot.classList.remove("live");onAirText.textContent="OFF AIR (RadioBOSS)";clearInterval(timerInterval)}
     document.getElementById("checkIcecastBtn").addEventListener("click",async()=>{const m=document.getElementById("mountStatusMsg");m.textContent="⏳...";try{const r=await fetch(STUDIO_SERVER_URL+"/status-json.xsl"),j=await r.json(),s=j?.icestats?.source,l=Array.isArray(s)?s:s?[s]:[];if(l.find(x=>(x.listenurl||"").endsWith("/live"))){m.style.color="#4ade80";m.textContent="✅ /live mount ACTIEF!"}else{m.style.color="var(--text-muted)";m.textContent="ℹ️ /live mount stand-by (RadioBOSS actief)."}}catch(e){m.style.color="#f87171";m.textContent="⚠️ Fout bij status."}});
+    let cueInterval = null;
+    const delayInput = document.getElementById("streamDelaySec");
+    if (delayInput && localStorage.getItem("akeema_stream_delay")) delayInput.value = localStorage.getItem("akeema_stream_delay");
+    if (delayInput) delayInput.addEventListener("change", () => localStorage.setItem("akeema_stream_delay", delayInput.value));
+
+    document.getElementById("goLiveBtn").addEventListener("click", () => {
+      const banner = document.getElementById("cueBanner");
+      if (!banner || !delayInput) return;
+      let sec = Math.max(0, parseInt(delayInput.value, 10) || 0);
+      clearInterval(cueInterval);
+      banner.style.display = "block";
+      if (sec === 0) {
+        banner.style.borderColor = "#16a34a"; banner.style.background = "rgba(22,163,74,0.22)"; banner.style.color = "#4ade80";
+        banner.textContent = "🎙️ NU SPREKEN! (JE BENT LIVE)";
+        return;
+      }
+      banner.style.borderColor = "#f5b727"; banner.style.background = "rgba(245,183,39,0.16)"; banner.style.color = "#f5b727";
+      banner.textContent = "⏳ WACHT EVEN (" + sec + "s) — Buffer loopt...";
+      cueInterval = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          banner.textContent = "⏳ WACHT EVEN (" + sec + "s) — Buffer loopt...";
+        } else {
+          clearInterval(cueInterval);
+          banner.style.borderColor = "#16a34a"; banner.style.background = "rgba(22,163,74,0.22)"; banner.style.color = "#4ade80";
+          banner.textContent = "🎙️ NU SPREKEN! (JE BENT LIVE)";
+        }
+      }, 1000);
+    });
+
+    document.getElementById("stopLiveBtn").addEventListener("click", () => {
+      clearInterval(cueInterval);
+      const banner = document.getElementById("cueBanner");
+      if (banner) banner.style.display = "none";
+    });
   </script>
 </body>
 </html>
