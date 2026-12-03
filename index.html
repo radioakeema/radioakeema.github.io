@@ -331,20 +331,41 @@
       if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
     }
 
+    function leesLaatsteTrack() {
+      fetch(getStreamUrl("/status.xsl") + "?t=" + Date.now())
+        .then(function(r) { return r.text(); })
+        .then(function(txt) {
+          var marker = "<code>" + actieveMount + "</code>";
+          var pos = txt.indexOf(marker);
+          if (pos === -1) return;
+          var chunk = txt.substring(pos);
+          var nextMount = chunk.indexOf("Mountpoint ", marker.length);
+          if (nextMount !== -1) chunk = chunk.substring(0, nextMount);
+          var pIdx = chunk.indexOf("playlist-container");
+          if (pIdx === -1) return;
+          var tbStart = chunk.indexOf("<tbody>", pIdx);
+          var tbEnd = chunk.indexOf("</tbody>", tbStart);
+          if (tbStart === -1 || tbEnd === -1) return;
+          var rows = chunk.substring(tbStart, tbEnd).match(/<tr[^>]*>[\s\S]*?<\/tr>/gi);
+          if (!rows || rows.length === 0) return;
+          var tds = rows[rows.length - 1].match(/<td[^>]*>([\s\S]*?)<\/td>/gi);
+          if (tds && tds.length >= 4) {
+            var titel = tds[3].replace(/<[^>]+>/g, "").replace(/\uFEFF/g, "").trim();
+            if (titel) zetTrackTitel(titel);
+          }
+        }).catch(function() {});
+    }
+
     function updateMetadata() {
       fetch(getStreamUrl("/status-json.xsl") + "?t=" + Date.now())
         .then(function(r) { return r.json(); })
         .then(function(data) {
-          if (!data || !data.icestats || !data.icestats.source) return;
+          if (!data || !data.icestats || !data.icestats.source) { leesLaatsteTrack(); return; }
           var sources = Array.isArray(data.icestats.source) ? data.icestats.source : [data.icestats.source];
           var current = sources.find(function(src) { return src.listenurl && src.listenurl.indexOf(actieveMount) !== -1; }) || sources[0];
           var metaTitel = current && current.title ? current.title.trim() : "";
-          if (metaTitel) {
-            zetTrackTitel(metaTitel);
-          } else {
-            zetTrackTitel("Live uitzending");
-          }
-        }).catch(function() {});
+          if (metaTitel) { zetTrackTitel(metaTitel); } else { leesLaatsteTrack(); }
+        }).catch(function() { leesLaatsteTrack(); });
     }
 
     document.addEventListener("DOMContentLoaded", function() {
