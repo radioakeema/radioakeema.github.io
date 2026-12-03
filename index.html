@@ -334,21 +334,20 @@
       fetch(getStreamUrl("/status.xsl") + "?t=" + Date.now())
         .then(function(r) { return r.text(); })
         .then(function(txt) {
-          var marker = "Mountpoint " + actieveMount;
+          var marker = "<code>" + actieveMount + "</code>";
           var pos = txt.indexOf(marker);
           if (pos === -1) return;
           var chunk = txt.substring(pos);
-          var nextMount = chunk.indexOf("Mountpoint /", marker.length);
+          var nextMount = chunk.indexOf("Mountpoint ", marker.length);
           if (nextMount !== -1) chunk = chunk.substring(0, nextMount);
-          var pStart = chunk.indexOf("playlist-container");
-          if (pStart === -1) return;
-          var pChunk = chunk.substring(pStart);
-          var trMatch = pChunk.match(/<tr>\s*<td[\s\S]*?<\/tr>/i);
-          if (!trMatch) return;
-          var tdMatches = trMatch[0].match(/<td[^>]*>([\s\S]*?)<\/td>/gi);
-          if (tdMatches && tdMatches.length > 0) {
-            var lastTd = tdMatches[tdMatches.length - 1].replace(/<[^>]+>/g, "").trim();
-            if (lastTd) zetTrackTitel(lastTd);
+          var tbStart = chunk.indexOf("<tbody>");
+          var tbEnd = chunk.indexOf("</tbody>", tbStart);
+          if (tbStart === -1 || tbEnd === -1) return;
+          var firstRow = chunk.substring(tbStart, tbEnd);
+          var tdMatches = firstRow.match(/<td[^>]*>([\s\S]*?)<\/td>/gi);
+          if (tdMatches && tdMatches.length >= 4) {
+            var titel = tdMatches[3].replace(/<[^>]+>/g, "").replace(/\uFEFF/g, "").trim();
+            if (titel) zetTrackTitel(titel);
           }
         }).catch(function() {});
     }
