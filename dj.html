@@ -129,12 +129,12 @@
 
     function openPresenterCall() {
       if (!getCreds()) return;
-      window.open("https://vdo.ninja=AkeemaCallRoom&push&novideo&autostart&cleanoutput", "_blank", "noopener");
+      window.open("https://vdo.ninja/?room=AkeemaCallRoom&push&novideo&autostart&cleanoutput", "_blank", "noopener");
     }
 
     function shareGuestInvite() {
       if (!getCreds()) return;
-      const msg = encodeURIComponent("Odi! Tik op deze link om direct live mee te praten in de uitzending van Radio Akeema (geen app nodig): https://vdo.ninja=AkeemaCallRoom&push&novideo&autostart");
+      const msg = encodeURIComponent("Odi! Tik op deze link om direct live mee te praten in de uitzending van Radio Akeema (geen app nodig): https://vdo.ninja/?room=AkeemaCallRoom&push&novideo&autostart");
       window.open("https://wa.me/?text=" + msg, "_blank", "noopener");
     }
   </script>
