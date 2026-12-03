@@ -331,9 +331,7 @@
         .then(function(data) {
           if (!data || !data.icestats || !data.icestats.source) return;
           var sources = Array.isArray(data.icestats.source) ? data.icestats.source : [data.icestats.source];
-          var current = sources.find(function(src) { return src.listenurl && src.listenurl.indexOf(actieveMount) !== -1; }) || sources[0];
-          if (current && current.title) {
-            huidigeTrack = current.title;
+          var current = sources.find(function(src) { return src.listenurl && src.listenurl.indexOf(actieveMount) !== -1; }) || sources.find(function(src) { return src.listenurl && src.listenurl.endsWith("/akeema"); }); var rawTitle = current && (current.title || (current.metadata && current.metadata.x_icy_title)); if (rawTitle) { huidigeTrack = rawTitle;
             var trackEl = document.getElementById("track-naam");
             if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
           }
