@@ -343,8 +343,11 @@
           var pIdx = chunk.indexOf("playlist-container"); if (pIdx === -1) return; var tbStart = chunk.indexOf("<tbody>", pIdx);
           var tbEnd = chunk.indexOf("</tbody>", tbStart);
           if (tbStart === -1 || tbEnd === -1) return;
-          var firstRow = chunk.substring(tbStart, tbEnd);
-          var tdMatches = firstRow.match(/<td[^>]*>([\s\S]*?)<\/td>/gi);
+          var tbodyContent = chunk.substring(tbStart, tbEnd);
+          var trMatches = tbodyContent.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi);
+          if (!trMatches || trMatches.length === 0) return;
+          var lastRow = trMatches[trMatches.length - 1];
+          var tdMatches = lastRow.match(/<td[^>]*>([\s\S]*?)<\/td>/gi);
           if (tdMatches && tdMatches.length >= 4) {
             var titel = tdMatches[3].replace(/<[^>]+>/g, "").replace(/\uFEFF/g, "").trim();
             if (titel) zetTrackTitel(titel);
