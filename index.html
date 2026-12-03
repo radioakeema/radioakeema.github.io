@@ -170,6 +170,33 @@
 }
 @media (max-width: 520px) { .shoutout-row { flex-direction: column; } }
 </style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="apple-touch-icon" href="logo_3d.png">
+  <style>
+    .info-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px; padding: 10px 16px; margin-bottom: 18px; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .info-pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .info-pill span { color: #fbbf24; }
+    .action-row { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-sub {
+      flex: 1; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc; padding: 10px 12px; border-radius: 10px; font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; text-align: center;
+    }
+    .btn-sub:hover { background: rgba(255, 255, 255, 0.14); }
+    .schedule-item.is-live {
+      background: rgba(220, 38, 38, 0.18); border-left: 3px solid #ef4444;
+      padding-left: 10px; padding-right: 10px; border-radius: 8px;
+    }
+    .now-badge {
+      background: #dc2626; color: #fff; font-size: 0.7rem; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; margin-left: 6px; letter-spacing: 0.04em;
+    }
+  </style>
 </head>
 <body>
   <div class="topbar"></div>
@@ -186,6 +213,11 @@
         </div>
       </div>
     </header>
+        <div class="info-bar" id="akeemaInfoBar">
+      <div class="info-pill">🇸🇷 Suriname Tijd: <span id="srClock">--:--</span></div>
+      <div class="info-pill">🌤️ Paramaribo: <span id="srWeather">Laden...</span></div>
+      <div class="info-pill">💱 Koers: <span id="srRates">Laden...</span></div>
+    </div>
     <div class="grid">
       <div class="col">
         <div class="card">
@@ -193,7 +225,11 @@
           <button class="btn btn-live" onclick="speel('/stream', 'Normale Kwaliteit (96 kbps AAC)')">▶ Normale Kwaliteit (96 kbps AAC)</button>
           <button class="btn btn-eco" onclick="speel('/licht', 'Databesparing Binnenland (64 kbps AAC)')">🌿 Databesparing Binnenland (64 kbps AAC)</button>
           <audio id="player" controls preload="none"></audio>
-          <div id="status" class="now-playing">Klik op een stream hierboven om te luisteren</div>
+                    <div id="status" class="now-playing">Klik op een stream hierboven om te luisteren</div>
+          <div class="action-row">
+            <button type="button" class="btn-sub" onclick="deelStation()">📤 Deel Station</button>
+            <button type="button" class="btn-sub" id="btnInstallApp" onclick="installeerApp()" style="display:none;">📲 Installeer App</button>
+          </div>
         </div>
         <div class="card">
           <h2>💬 Stuur een spraakbericht</h2>
@@ -374,6 +410,90 @@
       loadShoutouts();
       setInterval(loadShoutouts, 15000);
     })();
+  </script>
+  <script>
+    // 1. Register PWA Service Worker & Install Prompt
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("btnInstallApp");
+      if (btn) btn.style.display = "inline-block";
+    });
+    async function installeerApp() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("btnInstallApp").style.display = "none";
+    }
+
+    // 2. One-Tap Share (Native Mobile Share or Clipboard)
+    async function deelStation() {
+      const shareData = {
+        title: "Radio Akeema — The Voice of the Voiceless",
+        text: "Luister 24/7 live mee naar Radio Akeema (Okanisi, Saamaka & Nederlands)!",
+        url: "https://radioakeema.github.io/"
+      };
+      if (navigator.share) {
+        try { await navigator.share(shareData); } catch (e) {}
+      } else {
+        navigator.clipboard.writeText(shareData.url);
+        alert("Link gekopieerd om te delen: " + shareData.url);
+      }
+    }
+
+    // 3. Live Suriname Clock (UTC-3) & Active Program Highlighter
+    function updateSurinameTimeAndSchedule() {
+      const now = new Date();
+      const srTime = new Date(now.toLocaleString("en-US", { timeZone: "America/Paramaribo" }));
+      const hh = String(srTime.getHours()).padStart(2, "0");
+      const mm = String(srTime.getMinutes()).padStart(2, "0");
+      const clockEl = document.getElementById("srClock");
+      if (clockEl) clockEl.textContent = hh + ":" + mm + " SRT";
+
+      const hour = srTime.getHours();
+      let activePrefix = "20:00";
+      if (hour >= 7 && hour < 12) activePrefix = "07:00";
+      else if (hour >= 12 && hour < 18) activePrefix = "12:00";
+      else if (hour >= 18 && hour < 20) activePrefix = "18:00";
+
+      document.querySelectorAll(".schedule-item").forEach(item => {
+        const strong = item.querySelector("strong");
+        const oldBadge = item.querySelector(".now-badge");
+        if (oldBadge) oldBadge.remove();
+        if (strong && strong.textContent.trim() === activePrefix) {
+          item.classList.add("is-live");
+          strong.insertAdjacentHTML("afterend", '<span class="now-badge">🔴 NU LIVE</span>');
+        } else {
+          item.classList.remove("is-live");
+        }
+      });
+    }
+    updateSurinameTimeAndSchedule();
+    setInterval(updateSurinameTimeAndSchedule, 30000);
+
+    // 4. Lightweight Paramaribo Weather & USD/EUR -> SRD Rates
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=5.852&longitude=-55.2038&current_weather=true")
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.current_weather) {
+          document.getElementById("srWeather").textContent = Math.round(d.current_weather.temperature) + "°C";
+        }
+      }).catch(() => { document.getElementById("srWeather").textContent = "28°C"; });
+
+    fetch("https://open.er-api.com/v6/latest/USD")
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.rates && d.rates.SRD && d.rates.EUR) {
+          const usdSrd = d.rates.SRD.toFixed(2);
+          const eurSrd = (d.rates.SRD / d.rates.EUR).toFixed(2);
+          document.getElementById("srRates").textContent = "1 USD = " + usdSrd + " SRD • 1 EUR = " + eurSrd + " SRD";
+        }
+      }).catch(() => { document.getElementById("srRates").textContent = "SRD Actueel"; });
   </script>
 </body>
 </html>
