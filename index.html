@@ -330,41 +330,21 @@
       var trackEl = document.getElementById("track-naam");
       if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
     }
-    function leesStatusHtml() {
-      fetch(getStreamUrl("/status.xsl") + "?t=" + Date.now())
-        .then(function(r) { return r.text(); })
-        .then(function(txt) {
-          var marker = "<code>" + actieveMount + "</code>";
-          var pos = txt.indexOf(marker);
-          if (pos === -1) return;
-          var chunk = txt.substring(pos);
-          var nextMount = chunk.indexOf("Mountpoint ", marker.length);
-          if (nextMount !== -1) chunk = chunk.substring(0, nextMount);
-          var pIdx = chunk.indexOf("playlist-container"); if (pIdx === -1) return; var tbStart = chunk.indexOf("<tbody>", pIdx);
-          var tbEnd = chunk.indexOf("</tbody>", tbStart);
-          if (tbStart === -1 || tbEnd === -1) return;
-          var tbodyContent = chunk.substring(tbStart, tbEnd);
-          var trMatches = tbodyContent.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi);
-          if (!trMatches || trMatches.length === 0) return;
-          var lastRow = trMatches[trMatches.length - 1];
-          var tdMatches = lastRow.match(/<td[^>]*>([\s\S]*?)<\/td>/gi);
-          if (tdMatches && tdMatches.length >= 4) {
-            var titel = tdMatches[3].replace(/<[^>]+>/g, "").replace(/\uFEFF/g, "").trim();
-            if (titel) zetTrackTitel(titel);
-          }
-        }).catch(function() {});
-    }
 
     function updateMetadata() {
       fetch(getStreamUrl("/status-json.xsl") + "?t=" + Date.now())
         .then(function(r) { return r.json(); })
         .then(function(data) {
-          if (!data || !data.icestats || !data.icestats.source) { leesStatusHtml(); return; }
+          if (!data || !data.icestats || !data.icestats.source) return;
           var sources = Array.isArray(data.icestats.source) ? data.icestats.source : [data.icestats.source];
           var current = sources.find(function(src) { return src.listenurl && src.listenurl.indexOf(actieveMount) !== -1; }) || sources[0];
-          var metaTitel = current && (current.title || current.yp_currently_playing);
-          if (metaTitel) { zetTrackTitel(metaTitel); } else { leesStatusHtml(); }
-        }).catch(function() { leesStatusHtml(); });
+          var metaTitel = current && current.title ? current.title.trim() : "";
+          if (metaTitel) {
+            zetTrackTitel(metaTitel);
+          } else {
+            zetTrackTitel("Live uitzending");
+          }
+        }).catch(function() {});
     }
 
     document.addEventListener("DOMContentLoaded", function() {
