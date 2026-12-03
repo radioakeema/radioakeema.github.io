@@ -32,7 +32,12 @@
     <input type="text" id="djUser" placeholder="Bijv. alberto" autocomplete="username">
 
     <label for="djPass">Wachtwoord</label>
-    <input type="password" id="djPass" placeholder="Voer wachtwoord in..." autocomplete="current-password">
+        <input type="password" id="djPass" placeholder="Voer wachtwoord in..." autocomplete="current-password">
+
+    <label style="display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; cursor: pointer; font-size: 0.88rem; color: #cbd5e1;">
+      <input type="checkbox" id="rememberCreds" checked style="width: auto; margin: 0;">
+      Onthoud gebruikersnaam &amp; wachtwoord op dit apparaat
+    </label>
 
     <button type="button" class="btn btn-start" id="btnStart" onclick="startLive()">🔴 Start Solo Live Uitzending</button>
     <button type="button" class="btn btn-stop" id="btnStop" onclick="stopLive()">⏹️ Stop Uitzending</button>
@@ -55,12 +60,27 @@
     let ws = null;
     let audioCtx = null;
 
+        // Load saved presenter login if previously remembered
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedUser = localStorage.getItem("akeema_dj_user");
+      const savedPass = localStorage.getItem("akeema_dj_pass");
+      if (savedUser) document.getElementById("djUser").value = savedUser;
+      if (savedPass) document.getElementById("djPass").value = savedPass;
+    });
+
     function getCreds() {
       const user = document.getElementById("djUser").value.trim();
       const pass = document.getElementById("djPass").value.trim();
       if (!user || !pass) {
         document.getElementById("liveStatus").textContent = "⚠️ Vul eerst je gebruikersnaam en wachtwoord in.";
         return null;
+      }
+      if (document.getElementById("rememberCreds").checked) {
+        localStorage.setItem("akeema_dj_user", user);
+        localStorage.setItem("akeema_dj_pass", pass);
+      } else {
+        localStorage.removeItem("akeema_dj_user");
+        localStorage.removeItem("akeema_dj_pass");
       }
       return { user, pass };
     }
