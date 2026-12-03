@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Radio Akeema — Presenter Live Studio</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; padding: 18px; max-width: 480px; margin: 0 auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 20px; margin-top: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
+    h1 { font-size: 1.3rem; color: #fbbf24; margin-top: 0; }
+    h2 { font-size: 1.12rem; color: #38bdf8; margin-top: 0; }
+    p { font-size: 0.9rem; color: #cbd5e1; line-height: 1.5; }
+    label { display: block; font-size: 0.84rem; color: #94a3b8; margin-top: 8px; }
+    input { width: 100%; box-sizing: border-box; background: #0f172a; border: 1px solid #475569; border-radius: 10px; padding: 12px; color: #fff; font-size: 1rem; margin: 6px 0 10px; }
+    .btn { width: 100%; border: none; border-radius: 10px; padding: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 6px; }
+    .btn-start { background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; }
+    .btn-stop { background: #475569; color: #fff; display: none; }
+    .btn-call { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
+    .btn-wa { background: #128C7E; color: #fff; margin-top: 10px; }
+    .status { margin-top: 12px; padding: 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.75); border-left: 4px solid #f59e0b; font-size: 0.9rem; }
+    .meter-wrap { height: 10px; background: #0f172a; border-radius: 6px; overflow: hidden; margin-top: 12px; border: 1px solid #334155; }
+    .meter-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #eab308, #ef4444); transition: width 0.08s; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎙️ Radio Akeema — Mobiele Live Studio</h1>
+    <p>Log in met je presentator-account om solo uit te zenden of samen met een gast live in te bellen.</p>
+
+    <label for="djUser">Gebruikersnaam (Presentator)</label>
+    <input type="text" id="djUser" placeholder="Bijv. alberto" autocomplete="username">
+
+    <label for="djPass">Wachtwoord</label>
+    <input type="password" id="djPass" placeholder="Voer wachtwoord in..." autocomplete="current-password">
+
+    <button type="button" class="btn btn-start" id="btnStart" onclick="startLive()">🔴 Start Solo Live Uitzending</button>
+    <button type="button" class="btn btn-stop" id="btnStop" onclick="stopLive()">⏹️ Stop Uitzending</button>
+
+    <div class="meter-wrap"><div class="meter-bar" id="meterBar"></div></div>
+    <div class="status" id="liveStatus">Klaar om uit te zenden.</div>
+  </div>
+
+  <div class="card" id="guestCallCard">
+    <h2>📞 Live Gesprek met Gast (2-Weg Bellen)</h2>
+    <p>Bel een gast overal ter wereld en kom samen live op Radio Akeema (geen app nodig).</p>
+    <button type="button" class="btn btn-call" onclick="openPresenterCall()">🎙️ 1. Open Live Belkamer (Presentator)</button>
+    <button type="button" class="btn btn-wa" onclick="shareGuestInvite()">📤 2. Stuur Bel-Link naar Gast (WhatsApp)</button>
+  </div>
+
+  <script>
+    var TUNNEL_URL = "https://acc-ann-propecia-paris.trycloudflare.com";
+    let mediaRecorder = null;
+    let micStream = null;
+    let ws = null;
+    let audioCtx = null;
+
+    function getCreds() {
+      const user = document.getElementById("djUser").value.trim();
+      const pass = document.getElementById("djPass").value.trim();
+      if (!user || !pass) {
+        document.getElementById("liveStatus").textContent = "⚠️ Vul eerst je gebruikersnaam en wachtwoord in.";
+        return null;
+      }
+      return { user, pass };
+    }
+
+    async function startLive() {
+      const creds = getCreds();
+      if (!creds) return;
+      const statusEl = document.getElementById("liveStatus");
+
+      try {
+        statusEl.textContent = "🎤 Microfoon toegang vragen...";
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(micStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const dataArr = new Uint8Array(analyser.frequencyBinCount);
+        function updateMeter() {
+          if (!micStream) return;
+          analyser.getByteFrequencyData(dataArr);
+          const avg = dataArr.reduce((a, b) => a + b, 0) / dataArr.length;
+          document.getElementById("meterBar").style.width = Math.min(100, avg * 2.2) + "%";
+          requestAnimationFrame(updateMeter);
+        }
+        updateMeter();
+
+        const wsUrl = TUNNEL_URL.replace(/^https:/, "wss:") + "/live-ws?user=" + encodeURIComponent(creds.user) + "&pass=" + encodeURIComponent(creds.pass);
+        statusEl.textContent = "🔌 Verbinden met Radio Akeema studio...";
+        ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => {
+          const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/webm";
+          mediaRecorder = new MediaRecorder(micStream, { mimeType: mime, audioBitsPerSecond: 64000 });
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0 && ws && ws.readyState === WebSocket.OPEN) ws.send(e.data);
+          };
+          mediaRecorder.start(250);
+          document.getElementById("btnStart").style.display = "none";
+          document.getElementById("btnStop").style.display = "block";
+          statusEl.textContent = "🔴 JE BENT NU LIVE OP RADIO AKEEMA (" + creds.user + ")!";
+        };
+
+        ws.onerror = () => { statusEl.textContent = "❌ Verbinding met studio mislukt."; stopLive(); };
+        ws.onclose = (ev) => {
+          if (ev.code === 1008) statusEl.textContent = "⛔ Toegang geweigerd: ongeldige gebruikersnaam of wachtwoord.";
+          if (mediaRecorder) stopLive();
+        };
+      } catch (err) {
+        statusEl.textContent = "❌ Microfoon geweigerd of niet ondersteund: " + err.message;
+      }
+    }
+
+    function stopLive() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      mediaRecorder = null;
+      if (ws) { ws.close(); ws = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      if (audioCtx) { audioCtx.close(); audioCtx = null; }
+      document.getElementById("meterBar").style.width = "0%";
+      document.getElementById("btnStart").style.display = "block";
+      document.getElementById("btnStop").style.display = "none";
+      document.getElementById("liveStatus").textContent = "⏹️ Uitzending gestopt. RadioBOSS neemt automatisch weer over.";
+    }
+
+    function openPresenterCall() {
+      if (!getCreds()) return;
+      window.open("https://vdo.ninja=AkeemaCallRoom&push&novideo&autostart&cleanoutput", "_blank", "noopener");
+    }
+
+    function shareGuestInvite() {
+      if (!getCreds()) return;
+      const msg = encodeURIComponent("Odi! Tik op deze link om direct live mee te praten in de uitzending van Radio Akeema (geen app nodig): https://vdo.ninja=AkeemaCallRoom&push&novideo&autostart");
+      window.open("https://wa.me/?text=" + msg, "_blank", "noopener");
+    }
+  </script>
+</body>
+</html>
