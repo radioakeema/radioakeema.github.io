@@ -230,7 +230,7 @@
           <h2><span class="live-dot"></span> Live Luisteren</h2>
           <button class="btn btn-live" onclick="speel('/akeema', 'Normale Kwaliteit (96 kbps AAC)')">▶ Normale Kwaliteit (96 kbps AAC)</button>
           <button class="btn btn-eco" onclick="speel('/licht', 'Databesparing Binnenland (64 kbps AAC)')">🌿 Databesparing Binnenland (64 kbps AAC)</button>
-          <audio id="player" controls preload="none"></audio>
+          <audio id="player" controls preload="auto"></audio>
                     <div id="status" class="now-playing">Klik op een stream hierboven om te luisteren</div>
           <div class="action-row">
             <button type="button" class="btn-sub" onclick="deelStation()">📤 Deel Station</button>
@@ -321,7 +321,7 @@
           if (actieveMount && !gebruikersPauze && (p.paused || p.error || p.readyState < 3)) {
             speel(actieveMount, actieveLabel);
           }
-        }, 12000);
+        }, 20000);
       }
     }
     function zetTrackTitel(titel) {
@@ -356,7 +356,7 @@
         gebruikersPauze = false; clearTimeout(herstelTimer); updateStatusUI("🔊", huidigeTrack);
       });
       p.addEventListener("error", planHerstel);
-      p.addEventListener("stalled", planHerstel);
+      // Natural browser buffering on stall
       updateMetadata();
       setInterval(updateMetadata, 15000);
     });
