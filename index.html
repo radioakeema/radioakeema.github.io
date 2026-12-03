@@ -348,7 +348,7 @@
           if (tbStart === -1 || tbEnd === -1) return;
           var rows = chunk.substring(tbStart, tbEnd).match(/<tr[^>]*>[\s\S]*?<\/tr>/gi);
           if (!rows || rows.length === 0) return;
-          var tds = rows[rows.length - 1].match(/<td[^>]*>([\s\S]*?)<\/td>/gi);
+          var tds = rows[0].match(/<td[^>]*>([\s\S]*?)<\/td>/gi);
           if (tds && tds.length >= 4) {
             var titel = tds[3].replace(/<[^>]+>/g, "").replace(/\uFEFF/g, "").trim();
             if (titel) zetTrackTitel(titel);
