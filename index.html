@@ -332,8 +332,8 @@
           if (!data || !data.icestats || !data.icestats.source) return;
           var sources = Array.isArray(data.icestats.source) ? data.icestats.source : [data.icestats.source];
           var current = sources.find(function(src) { return src.listenurl && src.listenurl.indexOf(actieveMount) !== -1; }) || sources[0];
-          if (current && current.title) {
-            huidigeTrack = current.title;
+          var metaTitel = current && (current.title || current.yp_currently_playing || (current.artist ? (current.artist + " - " + current.title) : "")); if (metaTitel) {
+            huidigeTrack = metaTitel;
             var trackEl = document.getElementById("track-naam");
             if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
           }
