@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Radio Akeema ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Presenter Live Studio</title>
+  <title>Radio Akeema â€” Presenter Live Studio</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; padding: 18px; max-width: 480px; margin: 0 auto; }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 20px; margin-top: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
@@ -30,7 +30,7 @@
 </head>
 <body>
   <div class="card" id="loginCard">
-    <h1>ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â Radio Akeema ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Presentator Login</h1>
+    <h1>ðŸ” Radio Akeema â€” Presentator Login</h1>
     <p>Log in met je presentator-account om de live studio te openen.</p>
 
     <label for="djUser">Gebruikersnaam</label>
@@ -44,37 +44,37 @@
       Onthoud gebruikersnaam &amp; wachtwoord
     </label>
 
-    <button type="button" class="btn btn-login" id="btnLogin" onclick="verifyLogin()">ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â Inloggen</button>
+    <button type="button" class="btn btn-login" id="btnLogin" onclick="verifyLogin()">ðŸ” Inloggen</button>
     <div class="err-box" id="loginError"></div>
   </div>
 
   <div id="studioSection" style="display:none;">
     <div class="card">
       <div class="user-bar">
-        <span>ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ Ingelogd als: <strong id="loggedUserLabel"></strong></span>
+        <span>âœ… Ingelogd als: <strong id="loggedUserLabel"></strong></span>
         <button type="button" class="btn btn-logout" onclick="logoutUser()">Uitloggen</button>
       </div>
 
-      <h1>ÃƒÂ°Ã…Â¸Ã…Â½Ã¢â€žÂ¢ÃƒÂ¯Ã‚Â¸Ã‚Â Solo Live Uitzending</h1>
+      <h1>ðŸŽ™ï¸ Solo Live Uitzending</h1>
       <p>Spreek direct vanuit je telefoonmicrofoon live op Radio Akeema.</p>
 
-      <button type="button" class="btn btn-start" id="btnStart" onclick="startLive()">ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â´ Start Solo Live Uitzending</button>
-      <button type="button" class="btn btn-stop" id="btnStop" onclick="stopLive()">ÃƒÂ¢Ã‚ÂÃ‚Â¹ÃƒÂ¯Ã‚Â¸Ã‚Â Stop Uitzending</button>
+      <button type="button" class="btn btn-start" id="btnStart" onclick="startLive()">ðŸ”´ Start Solo Live Uitzending</button>
+      <button type="button" class="btn btn-stop" id="btnStop" onclick="stopLive()">â¹ï¸ Stop Uitzending</button>
 
       <div class="meter-wrap"><div class="meter-bar" id="meterBar"></div></div>
       <div class="status" id="liveStatus">Klaar om uit te zenden.</div>
     </div>
 
     <div class="card" id="guestCallCard">
-      <h2>ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã…Â¾ Live Gesprek met Gast (2-Weg Bellen)</h2>
+      <h2>ðŸ“ž Live Gesprek met Gast (2-Weg Bellen)</h2>
       <p>Bel een gast overal ter wereld en kom samen live op Radio Akeema (geen app nodig).</p>
-      <button type="button" class="btn btn-call" onclick="openPresenterCall()">ÃƒÂ°Ã…Â¸Ã…Â½Ã¢â€žÂ¢ÃƒÂ¯Ã‚Â¸Ã‚Â 1. Open Live Belkamer (Presentator)</button>
-      <button type="button" class="btn btn-wa" onclick="shareGuestInvite()">ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â¤ 2. Stuur Bel-Link naar Gast (WhatsApp)</button>
+      <button type="button" class="btn btn-call" onclick="openPresenterCall()">ðŸŽ™ï¸ 1. Open Live Belkamer (Presentator)</button>
+      <button type="button" class="btn btn-wa" onclick="shareGuestInvite()">ðŸ“¤ 2. Stuur Bel-Link naar Gast (WhatsApp)</button>
     </div>
   </div>
 
   <script>
-    var TUNNEL_URL = "https://bonus-consist-dress-politics.trycloudflare.com";
+    var TUNNEL_URL = "https://acc-ann-propecia-paris.trycloudflare.com";
     let activeUser = "";
     let activePass = "";
     let mediaRecorder = null;
@@ -101,7 +101,7 @@
 
       if (!user || !pass) {
         if (!isAuto) {
-          errEl.textContent = "ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â Vul eerst je gebruikersnaam en wachtwoord in.";
+          errEl.textContent = "âš ï¸ Vul eerst je gebruikersnaam en wachtwoord in.";
           errEl.style.display = "block";
         }
         return;
@@ -128,15 +128,15 @@
           document.getElementById("loginCard").style.display = "none";
           document.getElementById("studioSection").style.display = "block";
         } else {
-          errEl.textContent = "ÃƒÂ¢Ã¢â‚¬ÂºÃ¢â‚¬Â Ongeldige gebruikersnaam of wachtwoord! Probeer opnieuw.";
+          errEl.textContent = "â›” Ongeldige gebruikersnaam of wachtwoord! Probeer opnieuw.";
           errEl.style.display = "block";
         }
       } catch (e) {
-        errEl.textContent = "ÃƒÂ¢Ã‚ÂÃ…â€™ Kan studio-server niet bereiken. Controleer of de studio PC online is.";
+        errEl.textContent = "âŒ Kan studio-server niet bereiken. Controleer of de studio PC online is.";
         errEl.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â Inloggen";
+        btn.textContent = "ðŸ” Inloggen";
       }
     }
 
@@ -155,7 +155,7 @@
     async function startLive() {
       const statusEl = document.getElementById("liveStatus");
       try {
-        statusEl.textContent = "ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â¤ Microfoon toegang vragen...";
+        statusEl.textContent = "ðŸŽ¤ Microfoon toegang vragen...";
         micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
 
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -174,7 +174,7 @@
         updateMeter();
 
         const wsUrl = TUNNEL_URL.replace(/^https:/, "wss:") + "/live-ws?user=" + encodeURIComponent(activeUser) + "&pass=" + encodeURIComponent(activePass);
-        statusEl.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ…â€™ Verbinden met Radio Akeema studio...";
+        statusEl.textContent = "ðŸ”Œ Verbinden met Radio Akeema studio...";
         ws = new WebSocket(wsUrl);
 
         ws.onopen = () => {
@@ -186,13 +186,13 @@
           mediaRecorder.start(250);
           document.getElementById("btnStart").style.display = "none";
           document.getElementById("btnStop").style.display = "block";
-          statusEl.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â´ JE BENT NU LIVE OP RADIO AKEEMA (" + activeUser + ")!";
+          statusEl.textContent = "ðŸ”´ JE BENT NU LIVE OP RADIO AKEEMA (" + activeUser + ")!";
         };
 
-        ws.onerror = () => { statusEl.textContent = "ÃƒÂ¢Ã‚ÂÃ…â€™ Verbinding met studio mislukt."; stopLive(); };
+        ws.onerror = () => { statusEl.textContent = "âŒ Verbinding met studio mislukt."; stopLive(); };
         ws.onclose = () => { if (mediaRecorder) stopLive(); };
       } catch (err) {
-        statusEl.textContent = "ÃƒÂ¢Ã‚ÂÃ…â€™ Microfoon geweigerd of niet ondersteund: " + err.message;
+        statusEl.textContent = "âŒ Microfoon geweigerd of niet ondersteund: " + err.message;
       }
     }
 
@@ -205,7 +205,7 @@
       document.getElementById("meterBar").style.width = "0%";
       document.getElementById("btnStart").style.display = "block";
       document.getElementById("btnStop").style.display = "none";
-      document.getElementById("liveStatus").textContent = "ÃƒÂ¢Ã‚ÂÃ‚Â¹ÃƒÂ¯Ã‚Â¸Ã‚Â Uitzending gestopt. RadioBOSS neemt automatisch weer over.";
+      document.getElementById("liveStatus").textContent = "â¹ï¸ Uitzending gestopt. RadioBOSS neemt automatisch weer over.";
     }
 
     function openPresenterCall() {
