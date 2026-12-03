@@ -330,7 +330,6 @@
       var trackEl = document.getElementById("track-naam");
       if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
     }
-
     function leesStatusHtml() {
       fetch(getStreamUrl("/status.xsl") + "?t=" + Date.now())
         .then(function(r) { return r.text(); })
@@ -341,7 +340,7 @@
           var chunk = txt.substring(pos);
           var nextMount = chunk.indexOf("Mountpoint /", marker.length);
           if (nextMount !== -1) chunk = chunk.substring(0, nextMount);
-          var pStart = chunk.indexOf("<table class=\"table-block\">");
+          var pStart = chunk.indexOf('<table class="table-block">');
           var pEnd = chunk.indexOf("</table>", pStart);
           if (pStart === -1 || pEnd === -1) return;
           var doc = new DOMParser().parseFromString(chunk.substring(pStart, pEnd + 8), "text/html");
