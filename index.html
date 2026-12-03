@@ -340,7 +340,7 @@
           var chunk = txt.substring(pos);
           var nextMount = chunk.indexOf("Mountpoint ", marker.length);
           if (nextMount !== -1) chunk = chunk.substring(0, nextMount);
-          var tbStart = chunk.indexOf("<tbody>");
+          var pIdx = chunk.indexOf("playlist-container"); if (pIdx === -1) return; var tbStart = chunk.indexOf("<tbody>", pIdx);
           var tbEnd = chunk.indexOf("</tbody>", tbStart);
           if (tbStart === -1 || tbEnd === -1) return;
           var firstRow = chunk.substring(tbStart, tbEnd);
