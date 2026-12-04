@@ -570,9 +570,9 @@
       document.getElementById("btnInstallApp").style.display = "none";
     }
 
-    // 2. One-Tap Share (Native Mobile Share or Clipboard)
-    async function deelStation() {
-      var shareUrl = "https://dpdns.org";
+    // 2. One-Tap Share (Native Mobile Share or Desktop Clipboard)
+    function deelStation() {
+      var shareUrl = "https://radioakeema." + "dpdns.org/";
       var shareTitle = "Radio Akeema — The Voice of the Voiceless";
       var shareText = "Luister 24/7 live naar Radio Akeema (nieuws, cultuur & muziek uit Suriname & diaspora): " + shareUrl;
       var statusEl = document.getElementById("status");
@@ -584,7 +584,7 @@
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).then(function() {
-          if (statusEl) statusEl.innerHTML = "✅ <strong>Link gekopieerd!</strong><br>Deel https://dpdns.org via WhatsApp of social media.";
+          if (statusEl) statusEl.innerHTML = "✅ <strong>Link gekopieerd!</strong><br>Deel " + shareUrl + " via WhatsApp of social media.";
         }).catch(function() {
           window.open("https://wa.me" + encodeURIComponent(shareText), "_blank", "noopener");
         });
@@ -595,19 +595,10 @@
         ta.select();
         document.execCommand("copy");
         document.body.removeChild(ta);
-        if (statusEl) statusEl.innerHTML = "✅ <strong>Link gekopieerd!</strong><br>Deel https://dpdns.org via WhatsApp of social media.";
-      }
-    };
-      if (navigator.share) {
-        try { await navigator.share(shareData); } catch (e) {}
-      } else {
-        navigator.clipboard.writeText(shareData.url);
-        alert("Link gekopieerd om te delen: " + shareData.url);
+        if (statusEl) statusEl.innerHTML = "✅ <strong>Link gekopieerd!</strong><br>Deel " + shareUrl + " via WhatsApp of social media.";
       }
     }
 
-    // 3. Live Suriname Clock (UTC-3) & Active Program Highlighter
-    function updateSurinameTimeAndSchedule() {
       const now = new Date();
       const srTime = new Date(now.toLocaleString("en-US", { timeZone: "America/Paramaribo" }));
       const hh = String(srTime.getHours()).padStart(2, "0");
