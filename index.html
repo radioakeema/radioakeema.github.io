@@ -542,11 +542,32 @@
 
     // 2. One-Tap Share (Native Mobile Share or Clipboard)
     async function deelStation() {
-      const shareData = {
-        title: "Radio Akeema — The Voice of the Voiceless",
-        text: "Luister 24/7 live mee naar Radio Akeema (Okanisi, Saamaka & Nederlands)!",
-        url: "https://radioakeema.dpdns.org/"
-      };
+      var shareUrl = "https://dpdns.org";
+      var shareTitle = "Radio Akeema — The Voice of the Voiceless";
+      var shareText = "Luister 24/7 live naar Radio Akeema (nieuws, cultuur & muziek uit Suriname & diaspora): " + shareUrl;
+      var statusEl = document.getElementById("status");
+
+      if (navigator.share) {
+        navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(function() {});
+        return;
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(function() {
+          if (statusEl) statusEl.innerHTML = "✅ <strong>Link gekopieerd!</strong><br>Deel https://dpdns.org via WhatsApp of social media.";
+        }).catch(function() {
+          window.open("https://wa.me" + encodeURIComponent(shareText), "_blank", "noopener");
+        });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = shareUrl;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (statusEl) statusEl.innerHTML = "✅ <strong>Link gekopieerd!</strong><br>Deel https://dpdns.org via WhatsApp of social media.";
+      }
+    };
       if (navigator.share) {
         try { await navigator.share(shareData); } catch (e) {}
       } else {
