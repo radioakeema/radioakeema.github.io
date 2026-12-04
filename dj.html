@@ -149,8 +149,6 @@
           <button id="startCallBtn" class="btn btn-green" disabled>START 2-WAY LIVE</button>
           <button id="stopCallBtn" class="btn btn-red" style="display:none">STOP 2-WAY LIVE</button>
         </div>
-        <div class="controls-row"><button id="checkIcecastBtn" class="btn btn-outline">📡 Controleer Live Mount (/live)</button></div>
-        <div id="mountStatusMsg" style="font-size:0.83rem;color:var(--text-muted);margin-top:10px"></div>
       </div>
     </section>
 
@@ -206,7 +204,6 @@
     });
     document.getElementById("stopLiveBtn").addEventListener("click",()=>{if(liveWs)liveWs.close();stopUi()});
     function stopUi(){isLive=false;if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();document.getElementById("stopLiveBtn").style.display="none";document.getElementById("goLiveBtn").style.display="inline-flex";onAirDot.classList.remove("live");onAirText.textContent="OFF AIR (RadioBOSS)";clearInterval(timerInterval)}
-    document.getElementById("checkIcecastBtn").addEventListener("click",async()=>{const m=document.getElementById("mountStatusMsg");m.textContent="⏳...";try{const r=await fetch("https://stream.radioakeema.dpdns.org/status-json.xsl?t="+Date.now()+""),j=await r.json(),s=j?.icestats?.source,l=Array.isArray(s)?s:s?[s]:[];if(l.find(x=>(x.listenurl||"").endsWith("/live"))){m.style.color="#4ade80";m.textContent="✅ /live mount ACTIEF!"}else{m.style.color="var(--text-muted)";m.textContent="ℹ️ /live mount stand-by (RadioBOSS actief)."}}catch(e){m.style.color="#f87171";m.textContent="⚠️ Fout bij status."}});
     let cueInterval = null;
     const delayInput = document.getElementById("streamDelaySec");
     if (delayInput && localStorage.getItem("akeema_stream_delay")) delayInput.value = localStorage.getItem("akeema_stream_delay");
@@ -266,8 +263,12 @@
     });
     const GUEST_VDO_URL="https://vdo.ninja/?push=GuX6zs7&view=GuX6zs7_hostlink&room=RadioAkeemaLive&miconly&stereo&novideo&noscreenshare&label=Gast";
     document.getElementById("copyGuestVdoBtn").addEventListener("click",async()=>{
-      try{await navigator.clipboard.writeText(GUEST_VDO_URL);}catch(e){}
-      window.open("https://wa.me"+encodeURIComponent("Je bent uitgenodigd voor een live interview op Radio Akeema! Klik op deze link en sta je microfoon toe: "+GUEST_VDO_URL),"_blank");
+      const btn=document.getElementById("copyGuestVdoBtn");
+      try{await navigator.clipboard.writeText(GUEST_VDO_URL);}catch(e){
+        const ta=document.createElement("textarea");ta.value=GUEST_VDO_URL;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);
+      }
+      const orig=btn.textContent;btn.textContent="✅ Gekopieerd!";setTimeout(()=>btn.textContent=orig,2500);
+      window.open("https://wa.me"+encodeURIComponent("Je bent uitgenodigd voor een live interview op Radio Akeema! Klik op deze link en sta je microfoon toe: "+GUEST_VDO_URL),"_blank","noopener");
     });
     document.getElementById("startCallBtn").addEventListener("click",async()=>{
       if(!isLoggedIn)return;
