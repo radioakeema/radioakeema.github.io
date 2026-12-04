@@ -330,7 +330,17 @@
               <input type="text" id="soNaam" placeholder="Jouw naam" maxlength="40" required>
               <input type="text" id="soLocatie" placeholder="Dorp / Stad (bijv. Moengo, NL)" maxlength="40" required>
             </div>
-            <textarea id="soBericht" placeholder="Typ hier je groet of bericht..." maxlength="240" required></textarea>
+                        <div id="soEmojiBar" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
+              <button type="button" onclick="addSoEmoji('❤️')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 9px;font-size:1.05rem;cursor:pointer;">❤️</button>
+              <button type="button" onclick="addSoEmoji('🔥')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 9px;font-size:1.05rem;cursor:pointer;">🔥</button>
+              <button type="button" onclick="addSoEmoji('🙌')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 9px;font-size:1.05rem;cursor:pointer;">🙌</button>
+              <button type="button" onclick="addSoEmoji('🇸🇷')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 9px;font-size:1.05rem;cursor:pointer;">🇸🇷</button>
+              <button type="button" onclick="addSoEmoji('🎶')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 9px;font-size:1.05rem;cursor:pointer;">🎶</button>
+              <button type="button" onclick="addSoEmoji('👏')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 9px;font-size:1.05rem;cursor:pointer;">👏</button>
+              <button type="button" onclick="addSoEmoji('😂')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 9px;font-size:1.05rem;cursor:pointer;">😂</button>
+              <button type="button" onclick="addSoEmoji('🙏')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 9px;font-size:1.05rem;cursor:pointer;">🙏</button>
+            </div>
+<textarea id="soBericht" placeholder="Typ hier je groet of bericht..." maxlength="240" required></textarea>
             <button type="submit" class="shoutout-btn" id="soSubmit">✉️ Verstuur Shoutout</button>
             <div class="shoutout-status" id="soStatus"></div>
           </form>
@@ -439,7 +449,16 @@
     });
   </script>
   <script>
-    (function() {
+        function addSoEmoji(em) {
+      var ta = document.getElementById("soBericht");
+      if (!ta) return;
+      var start = ta.selectionStart || ta.value.length;
+      var end = ta.selectionEnd || ta.value.length;
+      ta.value = ta.value.substring(0, start) + em + ta.value.substring(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + em.length;
+    }
+(function() {
       const SHOUTOUT_API = "https://script.google.com/macros/s/AKfycbylEeAgj-mQ5Ce8vrOKZpup0U6WN32KCmqDyo_LaSeShauRYhmH_AQ2jnyRjQ9iIGWzNw/exec";
       const feedEl = document.getElementById("shoutoutFeed");
       const formEl = document.getElementById("shoutoutForm");
