@@ -268,6 +268,14 @@
     background: rgba(255, 255, 255, 0.08);
   }
 </style>
+<style id="akeema-compact">
+  .grid { align-items: stretch; }
+  .col { display: flex; flex-direction: column; }
+  .col > .card:last-child { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  #shoutoutForm textarea { min-height: 54px !important; max-height: 70px !important; padding: 8px 10px !important; }
+  #shoutoutForm input { padding: 8px 10px !important; }
+  .shoutout-feed { margin-top: 8px !important; }
+</style>
 </head>
 <body>
   <div class="topbar"></div>
@@ -314,15 +322,12 @@
           <h2>🎧 Gemist? Luister Terug</h2>
           <div id="archief-lijst" style="color: var(--muted); font-size: 0.92rem;">Nog geen opnames beschikbaar.</div>
         </div>
-              <div class="card" id="contactCard">
-          <h2>📻 Over &amp; Contact Redactie</h2>
-          <p style="font-size:0.9rem;color:var(--muted);margin-top:0;line-height:1.6;">
-            <strong>Radio Akeema — The Voice of the Voiceless</strong> verbindt het binnenland van Suriname, Paramaribo en de diaspora met 24/7 nieuws, cultuur en muziek in het Okanisi, Saamaka en Nederlands.
+              <div class="card" id="contactCard" style="padding:14px 18px;">
+          <h2 style="margin-bottom:6px;font-size:1.05rem;">📻 Contact Redactie</h2>
+          <p style="font-size:0.86rem;color:var(--muted);margin:0;line-height:1.45;">
+            Persberichten of vragen voor <strong>Radio Akeema</strong>? Stuur ons een bericht via <a href="https://wa.me" target="_blank" rel="noopener" style="color:#f5d061;text-decoration:none;font-weight:600;">WhatsApp</a> of laat een groet achter hiernaast.
           </p>
-          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.9rem;color:var(--muted);">
-            <div>🌍 <strong>Bereik:</strong> Suriname &amp; Wereldwijde Diaspora (24/7 Online)</div>
-            <div>🎙️ <strong>Redactie &amp; Persberichten:</strong> Bereikbaar via onze <a href="https://wa.me" target="_blank" rel="noopener" style="color:#f5d061;text-decoration:none;">WhatsApp-studio</a> of via het groetenformulier hiernaast.</div>
-          </div>
+        </div>
         </div>
       </div>
       <div class="col">
@@ -335,7 +340,6 @@
         </div>
         <div class="card">
           <h2>📣 Groeten &amp; Shoutouts</h2>
-          <p style="font-size: 0.9rem; color: var(--muted); margin-top: 0;">Stuur een groet voor op de website! Na controle door de studio verschijnt jouw bericht hieronder.</p>
           <form class="shoutout-form" id="shoutoutForm">
             <div class="shoutout-row">
               <input type="text" id="soNaam" placeholder="Jouw naam" maxlength="40" required>
