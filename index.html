@@ -503,15 +503,55 @@
     fetch("opnames.json?v=" + Date.now())
       .then(r => r.json())
       .then(list => {
+        if (!Array.isArray(list) || list.length === 0) return;
         const el = document.getElementById("archief-lijst");
-        if (!el || !Array.isArray(list) || list.length === 0) return;
-        el.innerHTML = list.map(item =>
-          '<div class="arch-item">' +
-            '<div class="arch-title">🎙️ ' + item.titel + '</div>' +
-            '<div class="arch-date">' + item.datum + '</div>' +
-            '<audio controls preload="none" src="' + item.bestand + '"></audio>' +
-          '</div>'
-        ).join("");
+        if (el) {
+          el.innerHTML = list.map(item =>
+            '<div class="arch-item">' +
+              '<div class="arch-title">🎙️ ' + item.titel + '</div>' +
+              '<div class="arch-date">' + item.datum + '</div>' +
+              '<audio controls preload="none" src="' + item.bestand + '"></audio>' +
+            '</div>'
+          ).join("");
+        }
+
+        // Link latest 07:00, 12:00, and 18:00 items directly to schedule rows
+        ["07:00", "12:00", "18:00"].forEach(slot => {
+          const match = list.find(x => (x.datum || "").includes("| " + slot));
+          if (!match) return;
+          document.querySelectorAll(".schedule-item").forEach(row => {
+            const strong = row.querySelector("strong");
+            if (!strong || strong.textContent.trim() !== slot) return;
+            row.style.flexWrap = "wrap";
+            row.style.cursor = "pointer";
+
+            const playBtn = document.createElement("button");
+            playBtn.type = "button";
+            playBtn.textContent = "▶ Luister";
+            playBtn.style.cssText = "margin-left:auto;margin-right:8px;padding:3px 10px;border-radius:12px;border:1px solid #d4af37;background:rgba(212,175,55,0.15);color:#f5d061;font-size:0.78rem;font-weight:600;cursor:pointer;";
+            const tag = row.querySelector(".lang-tag");
+            if (tag) row.insertBefore(playBtn, tag); else row.appendChild(playBtn);
+
+            const playerWrap = document.createElement("div");
+            playerWrap.style.cssText = "display:none;width:100%;margin-top:8px;";
+            playerWrap.innerHTML = '<div style="font-size:0.78rem;color:#aaa;margin-bottom:4px;">' + match.datum + '</div><audio controls preload="none" src="' + match.bestand + '" style="width:100%;height:34px;"></audio>';
+            row.appendChild(playerWrap);
+
+            const togglePlayer = (e) => {
+              if (e && e.target && e.target.tagName === "AUDIO") return;
+              const isOpen = playerWrap.style.display === "block";
+              playerWrap.style.display = isOpen ? "none" : "block";
+              const audio = playerWrap.querySelector("audio");
+              if (!isOpen && audio) {
+                document.querySelectorAll("audio").forEach(a => { if (a !== audio) a.pause(); });
+                audio.play().catch(() => {});
+              } else if (audio) {
+                audio.pause();
+              }
+            };
+            row.addEventListener("click", togglePlayer);
+          });
+        });
       }).catch(() => {});
   </script>
 </body>
