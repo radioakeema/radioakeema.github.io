@@ -341,6 +341,7 @@
               <button type="button" onclick="addSoEmoji('🙏')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:4px 9px;font-size:1.05rem;cursor:pointer;">🙏</button>
             </div>
 <textarea id="soBericht" placeholder="Typ hier je groet of bericht..." maxlength="240" required></textarea>
+            <div id="soWordCount" style="font-size:0.78rem;color:var(--muted);text-align:right;margin:2px 0 6px;">0 / 30 woorden</div>
             <button type="submit" class="shoutout-btn" id="soSubmit">✉️ Verstuur Shoutout</button>
             <div class="shoutout-status" id="soStatus"></div>
           </form>
@@ -457,7 +458,36 @@
       ta.value = ta.value.substring(0, start) + em + ta.value.substring(end);
       ta.focus();
       ta.selectionStart = ta.selectionEnd = start + em.length;
+      if (typeof enforceSoWordLimit === 'function') enforceSoWordLimit();
     }
+    var MAX_SO_WORDS = 30;
+    function enforceSoWordLimit() {
+      var ta = document.getElementById("soBericht");
+      var cntEl = document.getElementById("soWordCount");
+      if (!ta) return;
+      var text = ta.value;
+      var words = text.trim().split(/\s+/).filter(Boolean);
+      if (words.length > MAX_SO_WORDS) {
+        var trimmed = words.slice(0, MAX_SO_WORDS).join(" ");
+        ta.value = trimmed;
+        words = trimmed.split(/\s+/);
+      }
+      if (cntEl) {
+        cntEl.textContent = words.length + " / " + MAX_SO_WORDS + " woorden";
+        cntEl.style.color = words.length >= MAX_SO_WORDS ? "#f87171" : "var(--muted)";
+      }
+    }
+    document.addEventListener("DOMContentLoaded", function() {
+      var ta = document.getElementById("soBericht");
+      if (ta) {
+        ta.addEventListener("input", enforceSoWordLimit);
+        ta.addEventListener("paste", function() { setTimeout(enforceSoWordLimit, 10); });
+      }
+      var form = document.getElementById("shoutoutForm");
+      if (form) {
+        form.addEventListener("reset", function() { setTimeout(enforceSoWordLimit, 10); });
+      }
+    });
 (function() {
       const SHOUTOUT_API = "https://script.google.com/macros/s/AKfycbylEeAgj-mQ5Ce8vrOKZpup0U6WN32KCmqDyo_LaSeShauRYhmH_AQ2jnyRjQ9iIGWzNw/exec";
       const feedEl = document.getElementById("shoutoutFeed");
