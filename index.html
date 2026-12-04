@@ -574,19 +574,30 @@
     function deelStation() {
       var shareUrl = "https://radioakeema." + "dpdns.org/";
       var shareTitle = "Radio Akeema — The Voice of the Voiceless";
-      var shareText = "Luister 24/7 live naar Radio Akeema (nieuws, cultuur & muziek uit Suriname & diaspora): " + shareUrl;
+      var shareText = "Luister 24/7 live naar Radio Akeema: " + shareUrl;
       var statusEl = document.getElementById("status");
+      var btn = document.querySelector('button[onclick="deelStation()"]');
 
-      if (navigator.share) {
-        navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(function() {});
-        return;
+      function showCopied() {
+        if (statusEl) {
+          statusEl.innerHTML = "✅ <strong>Link gekopieerd!</strong><br>Deel " + shareUrl + " via WhatsApp of social media.";
+        }
+        if (btn) {
+          var orig = btn.innerHTML;
+          btn.innerHTML = "✅ Link gekopieerd!";
+          setTimeout(function() { btn.innerHTML = orig; }, 2500);
+        }
       }
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(function() {
-          if (statusEl) statusEl.innerHTML = "✅ <strong>Link gekopieerd!</strong><br>Deel " + shareUrl + " via WhatsApp of social media.";
-        }).catch(function() {
-          window.open("https://wa.me" + encodeURIComponent(shareText), "_blank", "noopener");
+        navigator.clipboard.writeText(shareUrl).then(showCopied).catch(function() {
+          var ta = document.createElement("textarea");
+          ta.value = shareUrl;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showCopied();
         });
       } else {
         var ta = document.createElement("textarea");
@@ -595,7 +606,11 @@
         ta.select();
         document.execCommand("copy");
         document.body.removeChild(ta);
-        if (statusEl) statusEl.innerHTML = "✅ <strong>Link gekopieerd!</strong><br>Deel " + shareUrl + " via WhatsApp of social media.";
+        showCopied();
+      }
+
+      if (navigator.share && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(function() {});
       }
     }
 
