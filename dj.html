@@ -139,13 +139,16 @@
       </div>
 
       <div class="card">
-        <div class="panel-header"><h2>📞 2-Way Live Interview</h2><span class="tag">Breakaway Line 2 VOX</span></div>
+        <div class="panel-header"><h2>📞 2-Way Live Interview</h2><span class="tag">VDO.Ninja / WhatsApp &rarr; Line 2</span></div>
         <div class="info-box"><strong>Automatische 2-Way Switch:</strong><br/>Je server luistert mee op <code>Line 2 (Breakaway Pipeline)</code>. Zodra jullie praten neemt de uitzending het gesprek live over.</div>
-        <ul class="step-list">
-          <li><strong>1.</strong> Routeer je gastgesprek naar <strong>Line 2 (Breakaway Pipeline)</strong>.</li>
-          <li><strong>2.</strong> Zodra jullie spreken schakelt RadioBOSS naar <strong>2-WAY CALL LIVE</strong>.</li>
-          <li><strong>3.</strong> Na <strong>8s stilte</strong> keert de 24/7 playlist terug.</li>
-        </ul>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <a id="vdoPresenterBtn" href="https://vdo.ninja/?push=GuX6zs7_hostlink&view=GuX6zs7&room=RadioAkeemaLive&miconly&stereo&novideo&noscreenshare&label=Presentator" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="flex:1;text-decoration:none;">Open Presenter Call</a>
+          <button id="copyGuestVdoBtn" type="button" class="btn btn-gold btn-sm" style="flex:1;">WhatsApp Gast Link</button>
+        </div>
+        <div class="controls-row" style="margin-bottom:10px;">
+          <button id="startCallBtn" class="btn btn-green" disabled>START 2-WAY LIVE</button>
+          <button id="stopCallBtn" class="btn btn-red" style="display:none">STOP 2-WAY LIVE</button>
+        </div>
         <div class="controls-row"><button id="checkIcecastBtn" class="btn btn-outline">📡 Controleer Live Mount (/live)</button></div>
         <div id="mountStatusMsg" style="font-size:0.83rem;color:var(--text-muted);margin-top:10px"></div>
       </div>
@@ -174,7 +177,7 @@
         if(r.ok&&d.ok){
           authUser=u;authPass=p;isLoggedIn=true;
           if(document.getElementById("rememberMe").checked){localStorage.setItem("akeema_dj_user",u);localStorage.setItem("akeema_dj_pass",p)}else{localStorage.removeItem("akeema_dj_user");localStorage.removeItem("akeema_dj_pass")}
-          document.getElementById("djDisplayName").textContent=d.user||u;document.getElementById("loginBox").style.display="none";document.getElementById("loggedInBox").style.display="flex";document.getElementById("goLiveBtn").disabled=false;document.getElementById("rtMonitorBtn").disabled=false;if(!localStream)initMicrophone();
+          document.getElementById("djDisplayName").textContent=d.user||u;document.getElementById("loginBox").style.display="none";document.getElementById("loggedInBox").style.display="flex";document.getElementById("goLiveBtn").disabled=false;document.getElementById("startCallBtn").disabled=false;document.getElementById("rtMonitorBtn").disabled=false;if(!localStream)initMicrophone();
         }else{err.textContent=d.error||"Ongeldige gebruikersnaam of wachtwoord."}
       }catch(x){err.textContent="Kan Studio Server niet bereiken."}finally{btn.disabled=false;btn.textContent="🔓 INLOGGEN"}
     });
@@ -260,6 +263,28 @@
         s.start(monNext);monNext+=b.duration;
       };
       monWs.onclose=()=>{monWs=null;if(monCtx){monCtx.close();monCtx=null;}monBtn.textContent="🎧 Start Studio Monitor (<0.3s)";monBtn.className="btn btn-gold btn-sm";};
+    });
+    const GUEST_VDO_URL="https://vdo.ninja/?push=GuX6zs7&view=GuX6zs7_hostlink&room=RadioAkeemaLive&miconly&stereo&novideo&noscreenshare&label=Gast";
+    document.getElementById("copyGuestVdoBtn").addEventListener("click",async()=>{
+      try{await navigator.clipboard.writeText(GUEST_VDO_URL);}catch(e){}
+      window.open("https://wa.me"+encodeURIComponent("Je bent uitgenodigd voor een live interview op Radio Akeema! Klik op deze link en sta je microfoon toe: "+GUEST_VDO_URL),"_blank");
+    });
+    document.getElementById("startCallBtn").addEventListener("click",async()=>{
+      if(!isLoggedIn)return;
+      const r=await fetch(STUDIO_SERVER_URL+"/call-start?user="+encodeURIComponent(authUser)+"&pass="+encodeURIComponent(authPass));
+      if(r.ok){
+        isLive=true;
+        document.getElementById("startCallBtn").style.display="none";
+        document.getElementById("stopCallBtn").style.display="inline-flex";
+        onAirDot.classList.add("live");onAirText.textContent="ON AIR — 2-WAY CALL";
+      }
+    });
+    document.getElementById("stopCallBtn").addEventListener("click",async()=>{
+      await fetch(STUDIO_SERVER_URL+"/call-stop?user="+encodeURIComponent(authUser)+"&pass="+encodeURIComponent(authPass));
+      isLive=false;monMuteUntil=Date.now()+600;
+      document.getElementById("stopCallBtn").style.display="none";
+      document.getElementById("startCallBtn").style.display="inline-flex";
+      onAirDot.classList.remove("live");onAirText.textContent="OFF AIR (RadioBOSS)";
     });
   </script>
 </body>
