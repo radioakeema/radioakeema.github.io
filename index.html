@@ -203,6 +203,71 @@
 .arch-date { font-size: 0.8rem; color: var(--muted); margin: 2px 0 6px; }
 .arch-item audio { height: 34px; margin-top: 2px; }
 </style>
+<style id="akeema-polish">
+  body {
+    background: radial-gradient(circle at 18% 0%, #2b1a17 0%, #160f0d 55%, #111813 100%);
+  }
+  .topbar {
+    height: 6px;
+    background: linear-gradient(90deg, #216337 0%, #ffffff 18%, #9E1F2C 50%, #ffffff 82%, #216337 100%);
+    box-shadow: 0 2px 12px rgba(229, 161, 29, 0.25);
+  }
+  header {
+    background: linear-gradient(135deg, rgba(46, 29, 26, 0.95) 0%, rgba(26, 44, 31, 0.95) 100%);
+    border: 1px solid rgba(229, 161, 29, 0.28);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .info-bar {
+    margin-top: 16px;
+    background: linear-gradient(90deg, rgba(33, 99, 55, 0.22), rgba(26, 20, 18, 0.88), rgba(158, 31, 44, 0.22));
+    border: 1px solid rgba(229, 161, 29, 0.25);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  }
+  .card {
+    background: linear-gradient(180deg, rgba(42, 30, 27, 0.94) 0%, rgba(30, 21, 19, 0.98) 100%);
+    border: 1px solid rgba(229, 161, 29, 0.2);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .card:hover {
+    border-color: rgba(229, 161, 29, 0.42);
+  }
+  .btn {
+    transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.07);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  }
+  .btn-live {
+    background: linear-gradient(135deg, #b52231 0%, #861823 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .btn-eco {
+    background: linear-gradient(135deg, #277541 0%, #194d2a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .btn-wa {
+    background: linear-gradient(135deg, #16a085 0%, #0e766a 100%);
+  }
+  .schedule-item {
+    transition: background 0.18s ease, padding-left 0.18s ease;
+    border-radius: 8px;
+  }
+  .schedule-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .arch-item {
+    transition: transform 0.16s ease, background 0.18s ease;
+  }
+  .arch-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+</style>
 </head>
 <body>
   <div class="topbar"></div>
@@ -213,6 +278,7 @@
         <div class="tagline">De brug tussen Binnenland, Paramaribo &amp; Diaspora</div>
         <div class="sub-tagline">24/7 nieuws, cultuur en muziek — lichtgewicht en overal te beluisteren.</div>
         <div class="badges">
+          <span class="badge" style="display:inline-flex;align-items:center;gap:6px;"><svg xmlns="http://w3.org" viewBox="0 0 900 600" width="22" height="15" style="vertical-align:middle;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,0.5);flex-shrink:0;" aria-label="Vlag van Suriname"><rect width="900" height="600" fill="#377e3f"/><rect y="120" width="900" height="360" fill="#fff"/><rect y="180" width="900" height="240" fill="#b40a2d"/><path d="M450 192l31.7 97.6h102.6l-83 60.3 31.7 97.6-83-60.3-83 60.3 31.7-97.6-83-60.3h102.6z" fill="#ecc81d"/></svg> Suriname</span>
           <span class="badge">• Okanisi</span>
           <span class="badge">• Saamaka</span>
           <span class="badge">• Nederlands</span>
@@ -220,7 +286,7 @@
       </div>
     </header>
         <div class="info-bar" id="akeemaInfoBar">
-      <div class="info-pill">🇸🇷 Suriname Tijd: <span id="srClock">--:--</span></div>
+      <div class="info-pill"><svg xmlns="http://w3.org" viewBox="0 0 900 600" width="22" height="15" style="vertical-align:middle;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,0.5);flex-shrink:0;" aria-label="Vlag van Suriname"><rect width="900" height="600" fill="#377e3f"/><rect y="120" width="900" height="360" fill="#fff"/><rect y="180" width="900" height="240" fill="#b40a2d"/><path d="M450 192l31.7 97.6h102.6l-83 60.3 31.7 97.6-83-60.3-83 60.3 31.7-97.6-83-60.3h102.6z" fill="#ecc81d"/></svg> Suriname Tijd: <span id="srClock">--:--</span></div>
       <div class="info-pill">🌤️ Paramaribo: <span id="srWeather">Laden...</span></div>
       <div class="info-pill">💱 Koers: <span id="srRates">Laden...</span></div>
     </div>
