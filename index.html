@@ -294,6 +294,7 @@
       <div class="col">
         <div class="card">
           <h2><span class="live-dot"></span> Live Luisteren</h2>
+          <div id="live-now-playing-bar" style="display:none;margin-bottom:10px;padding:7px 12px;border-radius:8px;background:rgba(229,161,29,0.12);border:1px solid rgba(229,161,29,0.28);color:#f5d061;font-size:0.86rem;font-weight:600;"></div>
           <button class="btn btn-live" onclick="speel('/akeema', 'Normale Kwaliteit (96 kbps AAC)')">▶ Normale Kwaliteit (96 kbps AAC)</button>
           <button class="btn btn-eco" onclick="speel('/licht', 'Databesparing Binnenland (64 kbps AAC)')">🌿 Databesparing Binnenland (64 kbps AAC)</button>
           <audio id="player" controls preload="none"></audio>
@@ -392,16 +393,35 @@
     }
 
     function updateMetadata() {
-      fetch(getStreamUrl("/status-json.xsl") + "?t=" + Date.now())
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          if (!data || !data.icestats || !data.icestats.source) return;
-          var sources = Array.isArray(data.icestats.source) ? data.icestats.source : [data.icestats.source];
-          var current = sources.find(function(src) { return src.listenurl && src.listenurl.indexOf(actieveMount) !== -1; }) || sources.find(function(src) { return src.listenurl && src.listenurl.endsWith("/akeema"); }); var rawTitle = current && (current.title || (current.metadata && current.metadata.x_icy_title)); if (rawTitle) { huidigeTrack = rawTitle;
-            var trackEl = document.getElementById("track-naam");
-            if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
-          }
-        }).catch(function() {});
+      var urls = [
+        "https://dpdns.org" + Date.now(),
+        getStreamUrl("/status-json.xsl") + "?t=" + Date.now()
+      ];
+      function tryFetch(idx) {
+        if (idx >= urls.length) return;
+        fetch(urls[idx])
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (!data || !data.icestats || !data.icestats.source) { tryFetch(idx + 1); return; }
+            var sources = Array.isArray(data.icestats.source) ? data.icestats.source : [data.icestats.source];
+            var current = sources.find(function(src) { return src.listenurl && src.listenurl.indexOf(actieveMount) !== -1; }) ||
+                          sources.find(function(src) { return src.listenurl && src.listenurl.endsWith("/akeema"); });
+            var rawTitle = current && (current.title || current.yp_currently_playing || (current.metadata && current.metadata.x_icy_title));
+            if (rawTitle && String(rawTitle).trim() !== "") {
+              huidigeTrack = String(rawTitle).trim();
+              var trackEl = document.getElementById("track-naam");
+              if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
+              var badgeEl = document.getElementById("live-now-playing-bar");
+              if (badgeEl) {
+                badgeEl.style.display = "block";
+                badgeEl.textContent = "🎵 Nu op air: " + huidigeTrack;
+              }
+            } else {
+              tryFetch(idx + 1);
+            }
+          }).catch(function() { tryFetch(idx + 1); });
+      }
+      tryFetch(0);
     }
 
     document.addEventListener("DOMContentLoaded", function() {
