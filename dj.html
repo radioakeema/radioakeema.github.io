@@ -152,7 +152,7 @@
     </section>
 
     <section class="monitor-bar">
-      <div><strong>🎧 Live Web Stream Monitor</strong><p style="font-size:0.82rem;color:var(--text-muted)">Gebruik een koptelefoon tegen echo.</p></div>
+      <div><strong>🎧 Live Web Stream Monitor</strong><p style="font-size:0.82rem;color:var(--text-muted)">Auto-mute tijdens Solo Live (geschikt voor telefoon speaker).</p></div>
       <button id="rtMonitorBtn" class="btn btn-gold btn-sm" disabled>🎧 Start Studio Monitor (&lt;0.3s)</button>
     </section>
   </div>
@@ -239,16 +239,19 @@
       const banner = document.getElementById("cueBanner");
       if (banner) banner.style.display = "none";
     });
-    let monWs=null,monCtx=null,monNext=0;
+        let monWs=null,monCtx=null,monNext=0,monMuteUntil=0;
     const monBtn=document.getElementById("rtMonitorBtn");
-    monBtn.addEventListener("click",()=>{
+    document.getElementById("stopLiveBtn").addEventListener("click",()=>{monMuteUntil=Date.now()+600;});
+    monBtn.addEventListener("click",async()=>{
       if(monWs){monWs.close();return;}
-      monCtx=new(window.AudioContext||window.webkitAudioContext)({sampleRate:22050});monNext=monCtx.currentTime;
+      monCtx=new(window.AudioContext||window.webkitAudioContext)();
+      if(monCtx.state==="suspended")await monCtx.resume();
+      monNext=monCtx.currentTime;
       monWs=new WebSocket(STUDIO_SERVER_URL.replace(/^http/,"ws")+"/monitor-ws?user="+encodeURIComponent(authUser)+"&pass="+encodeURIComponent(authPass));
       monWs.binaryType="arraybuffer";
-      monWs.onopen=()=>{monBtn.textContent="🔊 Studio Monitor LIVE (Auto-Mute bij Solo)";monBtn.className="btn btn-green btn-sm";};
+      monWs.onopen=()=>{monBtn.textContent="🔊 Speaker Monitor LIVE (Auto-Mute bij Solo)";monBtn.className="btn btn-green btn-sm";};
       monWs.onmessage=(e)=>{
-        if(isLive||!monCtx)return;
+        if(isLive||!monCtx||Date.now()<monMuteUntil)return;
         const i16=new Int16Array(e.data),f32=new Float32Array(i16.length);
         for(let i=0;i<i16.length;i++)f32[i]=i16[i]/32768;
         const b=monCtx.createBuffer(1,f32.length,22050);b.getChannelData(0).set(f32);
