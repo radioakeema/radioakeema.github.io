@@ -153,7 +153,7 @@
 
     <section class="monitor-bar">
       <div><strong>🎧 Live Web Stream Monitor</strong><p style="font-size:0.82rem;color:var(--text-muted)">Gebruik een koptelefoon tegen echo.</p></div>
-      <audio id="streamMonitorPlayer" controls preload="none"></audio>
+      <button id="rtMonitorBtn" class="btn btn-gold btn-sm" disabled>🎧 Start Studio Monitor (&lt;0.3s)</button>
     </section>
   </div>
   <script>
@@ -162,7 +162,7 @@
     function updateClock(){try{document.getElementById("surinameClock").textContent="🇸🇷 "+new Date().toLocaleTimeString("nl-NL",{timeZone:"America/Paramaribo",hour:"2-digit",minute:"2-digit",second:"2-digit"})}catch(e){}}
     setInterval(updateClock,1000);updateClock();
     const serverDot=document.getElementById("serverDot"),serverStatusText=document.getElementById("serverStatusText"),onAirDot=document.getElementById("onAirDot"),onAirText=document.getElementById("onAirText");
-    document.getElementById("streamMonitorPlayer").src=DEFAULT_STREAM_URL;
+    
     (async()=>{try{const r=await fetch(STUDIO_SERVER_URL+"/auth?user=_p&pass=_p");if(r.status===401||r.status===200){serverDot.classList.add("online");serverStatusText.textContent="Studio Server Online"}else{serverStatusText.textContent="Server Fout ("+r.status+")"}}catch(e){serverStatusText.textContent="Studio Offline"}})();
     if(localStorage.getItem("akeema_dj_user")){document.getElementById("username").value=localStorage.getItem("akeema_dj_user");document.getElementById("password").value=localStorage.getItem("akeema_dj_pass")||""}
     let authUser="",authPass="",isLoggedIn=false;
@@ -174,7 +174,7 @@
         if(r.ok&&d.ok){
           authUser=u;authPass=p;isLoggedIn=true;
           if(document.getElementById("rememberMe").checked){localStorage.setItem("akeema_dj_user",u);localStorage.setItem("akeema_dj_pass",p)}else{localStorage.removeItem("akeema_dj_user");localStorage.removeItem("akeema_dj_pass")}
-          document.getElementById("djDisplayName").textContent=d.user||u;document.getElementById("loginBox").style.display="none";document.getElementById("loggedInBox").style.display="flex";document.getElementById("goLiveBtn").disabled=false;if(!localStream)initMicrophone();
+          document.getElementById("djDisplayName").textContent=d.user||u;document.getElementById("loginBox").style.display="none";document.getElementById("loggedInBox").style.display="flex";document.getElementById("goLiveBtn").disabled=false;document.getElementById("rtMonitorBtn").disabled=false;if(!localStream)initMicrophone();
         }else{err.textContent=d.error||"Ongeldige gebruikersnaam of wachtwoord."}
       }catch(x){err.textContent="Kan Studio Server niet bereiken."}finally{btn.disabled=false;btn.textContent="🔓 INLOGGEN"}
     });
@@ -238,6 +238,25 @@
       clearInterval(cueInterval);
       const banner = document.getElementById("cueBanner");
       if (banner) banner.style.display = "none";
+    });
+    let monWs=null,monCtx=null,monNext=0;
+    const monBtn=document.getElementById("rtMonitorBtn");
+    monBtn.addEventListener("click",()=>{
+      if(monWs){monWs.close();return;}
+      monCtx=new(window.AudioContext||window.webkitAudioContext)({sampleRate:22050});monNext=monCtx.currentTime;
+      monWs=new WebSocket(STUDIO_SERVER_URL.replace(/^http/,"ws")+"/monitor-ws?user="+encodeURIComponent(authUser)+"&pass="+encodeURIComponent(authPass));
+      monWs.binaryType="arraybuffer";
+      monWs.onopen=()=>{monBtn.textContent="🔊 Studio Monitor LIVE (Auto-Mute bij Solo)";monBtn.className="btn btn-green btn-sm";};
+      monWs.onmessage=(e)=>{
+        if(isLive||!monCtx)return;
+        const i16=new Int16Array(e.data),f32=new Float32Array(i16.length);
+        for(let i=0;i<i16.length;i++)f32[i]=i16[i]/32768;
+        const b=monCtx.createBuffer(1,f32.length,22050);b.getChannelData(0).set(f32);
+        const s=monCtx.createBufferSource();s.buffer=b;s.connect(monCtx.destination);
+        const now=monCtx.currentTime;if(monNext<now||monNext>now+0.35)monNext=now+0.05;
+        s.start(monNext);monNext+=b.duration;
+      };
+      monWs.onclose=()=>{monWs=null;if(monCtx){monCtx.close();monCtx=null;}monBtn.textContent="🎧 Start Studio Monitor (<0.3s)";monBtn.className="btn btn-gold btn-sm";};
     });
   </script>
 </body>
