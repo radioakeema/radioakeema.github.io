@@ -1,10 +1,22 @@
-{
-    "titel":  "A toli fu gaan udu anga gaan pasi",
-    "datum":  "05-12-2026 | 01:17 SRT",
-    "dag":  "2026-12-05",
-    "timestamp":  1796444230,
-    "bestand":  "opnames/2026-12-05_01-17-10_news_middag.mp3",
-    "categorie":  "news",
-    "sectie":  "saamaka",
-    "slot":  "middag"
-}
+[
+    {
+        "titel":  "A toli fu tata Obentiye",
+        "datum":  "05-12-2026 | 01:18 SRT",
+        "dag":  "2026-12-05",
+        "timestamp":  1796444303,
+        "bestand":  "opnames/2026-12-05_01-18-23_story_okanisi.mp3",
+        "categorie":  "stories",
+        "sectie":  "okanisi",
+        "slot":  "story"
+    },
+    {
+        "titel":  "A toli fu gaan udu anga gaan pasi",
+        "datum":  "05-12-2026 | 01:17 SRT",
+        "dag":  "2026-12-05",
+        "timestamp":  1796444230,
+        "bestand":  "opnames/2026-12-05_01-17-10_news_middag.mp3",
+        "categorie":  "news",
+        "sectie":  "saamaka",
+        "slot":  "middag"
+    }
+]
