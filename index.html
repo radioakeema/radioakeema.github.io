@@ -664,60 +664,183 @@
         }
       }).catch(() => { document.getElementById("srRates").textContent = "SRD Actueel"; });
   </script>
-  <script>
-    fetch("opnames.json?v=" + Date.now())
-      .then(r => r.json())
-      .then(list => {
-        if (!Array.isArray(list) || list.length === 0) return;
-        const el = document.getElementById("archief-lijst");
-        if (el) {
-          el.innerHTML = list.map(item =>
-            '<div class="arch-item">' +
-              '<div class="arch-title">🎙️ ' + item.titel + '</div>' +
-              '<div class="arch-date">' + item.datum + '</div>' +
-              '<audio controls preload="none" src="' + item.bestand + '"></audio>' +
-            '</div>'
-          ).join("");
+    <script>
+    (function() {
+      let alleOpnames = [];
+      let actiefFilter = "all";
+
+      function cleanTitel(raw) {
+        return String(raw || "")
+          .replace(/\(saamaka\)|\(okanisi\)|\(nl\)/gi, "")
+          .trim() || "Radio Akeema Uitzending";
+      }
+
+      // Stop Live Stream (#player) zodra on-demand audio start
+      function stopLiveStream() {
+        const livePlayer = document.getElementById("player");
+        if (livePlayer && !livePlayer.paused) {
+          if (typeof gebruikersPauze !== "undefined") gebruikersPauze = true;
+          if (typeof herstelTimer !== "undefined") clearTimeout(herstelTimer);
+          livePlayer.pause();
+          if (typeof updateStatusUI === "function") {
+            updateStatusUI("⏸️", "Gepauzeerd (On-demand actief)");
+          }
         }
+      }
 
-        // Link latest 07:00, 12:00, and 18:00 items directly to schedule rows
-        ["07:00", "12:00", "18:00"].forEach(slot => {
-          const match = list.find(x => (x.datum || "").includes("| " + slot));
-          if (!match) return;
-          document.querySelectorAll(".schedule-item").forEach(row => {
-            const strong = row.querySelector("strong");
-            if (!strong || strong.textContent.trim() !== slot) return;
-            row.style.flexWrap = "wrap";
-            row.style.cursor = "pointer";
+      // Stop on-demand speler zodra gebruiker weer Live Luisteren start
+      document.addEventListener("DOMContentLoaded", function() {
+        const livePlayer = document.getElementById("player");
+        if (livePlayer) {
+          livePlayer.addEventListener("play", function() {
+            const gemistAudio = document.getElementById("gemist-audio");
+            if (gemistAudio && !gemistAudio.paused) gemistAudio.pause();
+          });
+        }
+      });
 
-            const playBtn = document.createElement("button");
-            playBtn.type = "button";
-            playBtn.textContent = "▶ Luister";
-            playBtn.style.cssText = "margin-left:auto;margin-right:8px;padding:3px 10px;border-radius:12px;border:1px solid #d4af37;background:rgba(212,175,55,0.15);color:#f5d061;font-size:0.78rem;font-weight:600;cursor:pointer;";
-            const tag = row.querySelector(".lang-tag");
-            if (tag) row.insertBefore(playBtn, tag); else row.appendChild(playBtn);
+      function bouwGemistUI(container) {
+        container.innerHTML = `
+          <div id="gemist-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" data-f="all" class="g-tab active" style="padding:5px 11px;border-radius:16px;border:1px solid rgba(229,161,29,0.5);background:var(--gold);color:#1A1210;font-weight:700;font-size:0.8rem;cursor:pointer;">Alles</button>
+            <button type="button" data-f="news" class="g-tab" style="padding:5px 11px;border-radius:16px;border:1px solid rgba(229,161,29,0.35);background:rgba(255,255,255,0.06);color:#F7F3EB;font-weight:600;font-size:0.8rem;cursor:pointer;">Nieuws</button>
+            <button type="button" data-f="stories" class="g-tab" style="padding:5px 11px;border-radius:16px;border:1px solid rgba(229,161,29,0.35);background:rgba(255,255,255,0.06);color:#F7F3EB;font-weight:600;font-size:0.8rem;cursor:pointer;">Verhalen</button>
+            <button type="button" data-f="okanisi" class="g-tab" style="padding:5px 11px;border-radius:16px;border:1px solid rgba(229,161,29,0.35);background:rgba(255,255,255,0.06);color:#F7F3EB;font-weight:600;font-size:0.8rem;cursor:pointer;">Okanisi</button>
+            <button type="button" data-f="saamaka" class="g-tab" style="padding:5px 11px;border-radius:16px;border:1px solid rgba(229,161,29,0.35);background:rgba(255,255,255,0.06);color:#F7F3EB;font-weight:600;font-size:0.8rem;cursor:pointer;">Saamaka</button>
+          </div>
+          <select id="gemist-select" style="width:100%;padding:10px 12px;border-radius:10px;background:#1A1210;color:#F7F3EB;border:1px solid rgba(229,161,29,0.45);font-size:0.9rem;margin-bottom:10px;cursor:pointer;"></select>
+          <div class="arch-item" style="margin-bottom:0;">
+            <div class="arch-title" id="gemist-titel">Selecteer een uitzending</div>
+            <div class="arch-date" id="gemist-datum"></div>
+            <audio id="gemist-audio" controls controlsList="nodownload noplaybackrate" oncontextmenu="return false;" preload="none" style="width:100%;height:38px;margin-top:6px;"></audio>
+          </div>
+        `;
 
-            const playerWrap = document.createElement("div");
-            playerWrap.style.cssText = "display:none;width:100%;margin-top:8px;";
-            playerWrap.innerHTML = '<div style="font-size:0.78rem;color:#aaa;margin-bottom:4px;">' + match.datum + '</div><audio controls preload="none" src="' + match.bestand + '" style="width:100%;height:34px;"></audio>';
-            row.appendChild(playerWrap);
+        const audioEl = document.getElementById("gemist-audio");
+        audioEl.addEventListener("play", stopLiveStream);
 
-            const togglePlayer = (e) => {
-              if (e && e.target && e.target.tagName === "AUDIO") return;
-              const isOpen = playerWrap.style.display === "block";
-              playerWrap.style.display = isOpen ? "none" : "block";
-              const audio = playerWrap.querySelector("audio");
-              if (!isOpen && audio) {
-                document.querySelectorAll("audio").forEach(a => { if (a !== audio) a.pause(); });
-                audio.play().catch(() => {});
-              } else if (audio) {
-                audio.pause();
-              }
-            };
-            row.addEventListener("click", togglePlayer);
+        container.querySelectorAll(".g-tab").forEach(btn => {
+          btn.addEventListener("click", function() {
+            actiefFilter = this.getAttribute("data-f");
+            container.querySelectorAll(".g-tab").forEach(b => {
+              b.style.background = "rgba(255,255,255,0.06)";
+              b.style.color = "#F7F3EB";
+            });
+            this.style.background = "var(--gold)";
+            this.style.color = "#1A1210";
+            vulDropdown();
           });
         });
-      }).catch(() => {});
+
+        document.getElementById("gemist-select").addEventListener("change", function() {
+          const item = alleOpnames.find(x => x.bestand === this.value);
+          if (item) laadInGemistSpeler(item, true);
+        });
+      }
+
+      function laadInGemistSpeler(item, autoPlay) {
+        const titelEl = document.getElementById("gemist-titel");
+        const datumEl = document.getElementById("gemist-datum");
+        const audioEl = document.getElementById("gemist-audio");
+        const selEl   = document.getElementById("gemist-select");
+        if (!audioEl) return;
+
+        titelEl.textContent = "🎙️ " + item.titel;
+        datumEl.textContent = item.datum || "";
+        if (selEl && selEl.value !== item.bestand) selEl.value = item.bestand;
+
+        audioEl.src = item.bestand;
+        audioEl.load();
+        if (autoPlay) {
+          stopLiveStream();
+          audioEl.play().catch(() => {});
+        }
+      }
+
+      function vulDropdown() {
+        const selEl = document.getElementById("gemist-select");
+        if (!selEl) return;
+
+        const gefilterd = alleOpnames.filter(item => {
+          if (actiefFilter === "all") return true;
+          if (actiefFilter === "news" || actiefFilter === "stories") return item.categorie === actiefFilter;
+          return item.sectie === actiefFilter;
+        });
+
+        selEl.innerHTML = "";
+        if (gefilterd.length === 0) {
+          selEl.innerHTML = '<option value="">Geen opnames in deze categorie</option>';
+          document.getElementById("gemist-titel").textContent = "Nog geen opnames beschikbaar.";
+          document.getElementById("gemist-datum").textContent = "";
+          return;
+        }
+
+        gefilterd.forEach((item, idx) => {
+          const opt = document.createElement("option");
+          opt.value = item.bestand;
+          const korteDatum = item.datum ? " (" + item.datum.split("|")[0].trim() + ")" : "";
+          opt.textContent = item.titel + korteDatum;
+          selEl.appendChild(opt);
+          if (idx === 0) laadInGemistSpeler(item, false);
+        });
+      }
+
+      fetch("opnames.json?v=" + Date.now())
+        .then(r => r.json())
+        .then(list => {
+          if (!Array.isArray(list)) return;
+
+          alleOpnames = list
+            .filter(x => x && x.bestand && x.titel && x.titel !== "undefined")
+            .map(x => ({
+              titel: cleanTitel(x.titel),
+              datum: (x.datum && x.datum !== "undefined") ? x.datum : "",
+              bestand: x.bestand,
+              categorie: x.categorie || (String(x.titel).toLowerCase().includes("toli") ? "stories" : "news"),
+              sectie: x.sectie || "algemeen",
+              slot: x.slot || ""
+            }));
+
+          const el = document.getElementById("archief-lijst");
+          if (el && alleOpnames.length > 0) {
+            bouwGemistUI(el);
+            vulDropdown();
+          }
+
+          const slotConfig = [
+            { tijd: "07:00", matchFn: x => x.slot === "ochtend" || (x.datum || "").includes("| 07:00") },
+            { tijd: "12:00", matchFn: x => x.slot === "middag"  || (x.datum || "").includes("| 12:00") },
+            { tijd: "18:00", matchFn: x => x.slot === "avond"   || (x.datum || "").includes("| 18:00") },
+            { tijd: "20:00", matchFn: x => x.categorie === "stories" || x.slot === "story" }
+          ];
+
+          slotConfig.forEach(cfg => {
+            const match = alleOpnames.find(cfg.matchFn);
+            if (!match) return;
+
+            document.querySelectorAll(".schedule-item").forEach(row => {
+              const strong = row.querySelector("strong");
+              if (!strong || strong.textContent.trim() !== cfg.tijd) return;
+
+              const playBtn = document.createElement("button");
+              playBtn.type = "button";
+              playBtn.textContent = "▶ Luister";
+              playBtn.style.cssText = "margin-left:auto;margin-right:8px;padding:4px 11px;border-radius:12px;border:1px solid #d4af37;background:rgba(212,175,55,0.18);color:#f5d061;font-size:0.78rem;font-weight:700;cursor:pointer;";
+
+              const tag = row.querySelector(".lang-tag");
+              if (tag) row.insertBefore(playBtn, tag); else row.appendChild(playBtn);
+
+              playBtn.addEventListener("click", function(e) {
+                e.stopPropagation();
+                laadInGemistSpeler(match, true);
+                const gemistCard = document.getElementById("archief-lijst");
+                if (gemistCard) gemistCard.scrollIntoView({ behavior: "smooth", block: "center" });
+              });
+            });
+          });
+        })
+        .catch(() => {});
+    })();
   </script>
 </body>
 </html>
