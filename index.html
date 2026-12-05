@@ -664,19 +664,18 @@
         }
       }).catch(() => { document.getElementById("srRates").textContent = "SRD Actueel"; });
   </script>
-      <script>
+        <script>
     (function() {
       let alleOpnames = [];
       let actiefFilter = "all";
       let wasLiveBeforeGemist = false;
+      let afspeelWachtrij = [];
+      let wachtrijIndex = 0;
 
       function cleanTitel(raw) {
-        return String(raw || "")
-          .replace(/\(saamaka\)|\(okanisi\)|\(nl\)/gi, "")
-          .trim() || "Radio Akeema Uitzending";
+        return String(raw || "").replace(/\(saamaka\)|\(okanisi\)|\(nl\)/gi, "").trim() || "Radio Akeema Uitzending";
       }
 
-      // Stop Live Stream (#player) zodra archief of uitzendschema start, maar onthoud dat hij live was
       function stopLiveStream() {
         const livePlayer = document.getElementById("player");
         if (livePlayer && !livePlayer.paused) {
@@ -684,39 +683,29 @@
           if (typeof gebruikersPauze !== "undefined") gebruikersPauze = true;
           if (typeof herstelTimer !== "undefined") clearTimeout(herstelTimer);
           livePlayer.pause();
-          if (typeof updateStatusUI === "function") {
-            updateStatusUI("⏸️", "Gepauzeerd (hervat na opname)");
-          }
+          if (typeof updateStatusUI === "function") updateStatusUI("⏸️", "Gepauzeerd (hervat na opname)");
         }
       }
 
-      // Hervat Live Stream automatisch bij stop/pauze of aflopen van archief & uitzendschema
       function resumeLiveStreamIfNeeded() {
         if (!wasLiveBeforeGemist) return;
         wasLiveBeforeGemist = false;
-
-        // Zoek de laatst gekozen live stream knop (active) of val terug op 96 kbps stream
         const activeBtn = document.querySelector(".stream-btn.active") || document.querySelector(".stream-btn");
-        if (activeBtn && typeof activeBtn.click === "function") {
-          activeBtn.click();
-          return;
-        }
-
+        if (activeBtn && typeof activeBtn.click === "function") { activeBtn.click(); return; }
         const livePlayer = document.getElementById("player");
         if (livePlayer && livePlayer.src) {
-          const cleanUrl = livePlayer.src.split("?")[0];
-          livePlayer.src = cleanUrl + "?t=" + Date.now();
+          livePlayer.src = livePlayer.src.split("?")[0] + "?t=" + Date.now();
           livePlayer.load();
           livePlayer.play().catch(() => {});
         }
       }
 
-      // Stop on-demand speler zodra gebruiker zelf weer op Live Luisteren drukt
       document.addEventListener("DOMContentLoaded", function() {
         const livePlayer = document.getElementById("player");
         if (livePlayer) {
           livePlayer.addEventListener("play", function() {
             wasLiveBeforeGemist = false;
+            afspeelWachtrij = [];
             const gemistAudio = document.getElementById("gemist-audio");
             if (gemistAudio && !gemistAudio.paused) gemistAudio.pause();
           });
@@ -742,10 +731,19 @@
 
         const audioEl = document.getElementById("gemist-audio");
         audioEl.addEventListener("play", stopLiveStream);
-        audioEl.addEventListener("ended", resumeLiveStreamIfNeeded);
+        audioEl.addEventListener("ended", function() {
+          if (afspeelWachtrij.length > 0 && wachtrijIndex + 1 < afspeelWachtrij.length) {
+            wachtrijIndex++;
+            laadInGemistSpeler(afspeelWachtrij[wachtrijIndex], true, true);
+          } else {
+            afspeelWachtrij = [];
+            resumeLiveStreamIfNeeded();
+          }
+        });
         audioEl.addEventListener("pause", function() {
           setTimeout(function() {
-            if (audioEl.paused && !audioEl.seeking) {
+            if (audioEl.paused && !audioEl.seeking && !audioEl.ended) {
+              afspeelWachtrij = [];
               resumeLiveStreamIfNeeded();
             }
           }, 200);
@@ -754,10 +752,7 @@
         container.querySelectorAll(".g-tab").forEach(btn => {
           btn.addEventListener("click", function() {
             actiefFilter = this.getAttribute("data-f");
-            container.querySelectorAll(".g-tab").forEach(b => {
-              b.style.background = "rgba(255,255,255,0.06)";
-              b.style.color = "#F7F3EB";
-            });
+            container.querySelectorAll(".g-tab").forEach(b => { b.style.background = "rgba(255,255,255,0.06)"; b.style.color = "#F7F3EB"; });
             this.style.background = "var(--gold)";
             this.style.color = "#1A1210";
             vulDropdown();
@@ -765,40 +760,36 @@
         });
 
         document.getElementById("gemist-select").addEventListener("change", function() {
+          afspeelWachtrij = [];
           const item = alleOpnames.find(x => x.bestand === this.value);
-          if (item) laadInGemistSpeler(item, true);
+          if (item) laadInGemistSpeler(item, true, false);
         });
       }
 
-      function laadInGemistSpeler(item, autoPlay) {
+      function laadInGemistSpeler(item, autoPlay, isQueue) {
         const titelEl = document.getElementById("gemist-titel");
         const datumEl = document.getElementById("gemist-datum");
         const audioEl = document.getElementById("gemist-audio");
         const selEl   = document.getElementById("gemist-select");
         if (!audioEl) return;
-
-        titelEl.textContent = "🎙️ " + item.titel;
+        const queueBadge = (isQueue && afspeelWachtrij.length > 1) ? ` [${wachtrijIndex + 1}/${afspeelWachtrij.length}]` : "";
+        titelEl.textContent = "🎙️ " + item.titel + queueBadge;
         datumEl.textContent = item.datum || "";
         if (selEl && selEl.value !== item.bestand) selEl.value = item.bestand;
-
         if (autoPlay) stopLiveStream();
         audioEl.src = item.bestand;
         audioEl.load();
-        if (autoPlay) {
-          audioEl.play().catch(() => {});
-        }
+        if (autoPlay) audioEl.play().catch(() => {});
       }
 
       function vulDropdown() {
         const selEl = document.getElementById("gemist-select");
         if (!selEl) return;
-
         const gefilterd = alleOpnames.filter(item => {
           if (actiefFilter === "all") return true;
           if (actiefFilter === "news" || actiefFilter === "stories") return item.categorie === actiefFilter;
           return item.sectie === actiefFilter;
         });
-
         selEl.innerHTML = "";
         if (gefilterd.length === 0) {
           selEl.innerHTML = '<option value="">Geen opnames in deze categorie</option>';
@@ -806,14 +797,12 @@
           document.getElementById("gemist-datum").textContent = "";
           return;
         }
-
         gefilterd.forEach((item, idx) => {
           const opt = document.createElement("option");
           opt.value = item.bestand;
-          const korteDatum = item.datum ? " (" + item.datum.split("|")[0].trim() + ")" : "";
-          opt.textContent = item.titel + korteDatum;
+          opt.textContent = item.titel + (item.datum ? " (" + item.datum + ")" : "");
           selEl.appendChild(opt);
-          if (idx === 0) laadInGemistSpeler(item, false);
+          if (idx === 0) laadInGemistSpeler(item, false, false);
         });
       }
 
@@ -821,12 +810,13 @@
         .then(r => r.json())
         .then(list => {
           if (!Array.isArray(list)) return;
-
           alleOpnames = list
             .filter(x => x && x.bestand && x.titel && x.titel !== "undefined")
             .map(x => ({
               titel: cleanTitel(x.titel),
               datum: (x.datum && x.datum !== "undefined") ? x.datum : "",
+              dag: x.dag || (x.datum ? x.datum.split("|")[0].trim().split("-").reverse().join("-") : ""),
+              timestamp: Number(x.timestamp || 0),
               bestand: x.bestand,
               categorie: x.categorie || (String(x.titel).toLowerCase().includes("toli") ? "stories" : "news"),
               sectie: x.sectie || "algemeen",
@@ -834,10 +824,7 @@
             }));
 
           const el = document.getElementById("archief-lijst");
-          if (el && alleOpnames.length > 0) {
-            bouwGemistUI(el);
-            vulDropdown();
-          }
+          if (el && alleOpnames.length > 0) { bouwGemistUI(el); vulDropdown(); }
 
           const slotConfig = [
             { tijd: "07:00", matchFn: x => x.slot === "ochtend" || (x.datum || "").includes("| 07:00") },
@@ -847,24 +834,25 @@
           ];
 
           slotConfig.forEach(cfg => {
-            const match = alleOpnames.find(cfg.matchFn);
-            if (!match) return;
+            const matches = alleOpnames.filter(cfg.matchFn);
+            if (matches.length === 0) return;
+            const nieuwsteDag = matches[0].dag;
+            const dagChain = matches.filter(m => !nieuwsteDag || m.dag === nieuwsteDag).slice().reverse();
 
             document.querySelectorAll(".schedule-item").forEach(row => {
               const strong = row.querySelector("strong");
               if (!strong || strong.textContent.trim() !== cfg.tijd) return;
-
               const playBtn = document.createElement("button");
               playBtn.type = "button";
-              playBtn.textContent = "▶ Luister";
+              playBtn.textContent = dagChain.length > 1 ? `▶ Luister (${dagChain.length})` : "▶ Luister";
               playBtn.style.cssText = "margin-left:auto;margin-right:8px;padding:4px 11px;border-radius:12px;border:1px solid #d4af37;background:rgba(212,175,55,0.18);color:#f5d061;font-size:0.78rem;font-weight:700;cursor:pointer;";
-
               const tag = row.querySelector(".lang-tag");
               if (tag) row.insertBefore(playBtn, tag); else row.appendChild(playBtn);
-
               playBtn.addEventListener("click", function(e) {
                 e.stopPropagation();
-                laadInGemistSpeler(match, true);
+                afspeelWachtrij = dagChain;
+                wachtrijIndex = 0;
+                laadInGemistSpeler(afspeelWachtrij[0], true, true);
                 const gemistCard = document.getElementById("archief-lijst");
                 if (gemistCard) gemistCard.scrollIntoView({ behavior: "smooth", block: "center" });
               });
