@@ -694,14 +694,20 @@
       function resumeLiveStreamIfNeeded() {
         if (!wasLiveBeforeGemist) return;
         wasLiveBeforeGemist = false;
+
+        // Zoek de laatst gekozen live stream knop (active) of val terug op 96 kbps stream
+        const activeBtn = document.querySelector(".stream-btn.active") || document.querySelector(".stream-btn");
+        if (activeBtn && typeof activeBtn.click === "function") {
+          activeBtn.click();
+          return;
+        }
+
         const livePlayer = document.getElementById("player");
         if (livePlayer && livePlayer.src) {
-          if (typeof gebruikersPauze !== "undefined") gebruikersPauze = false;
-          livePlayer.play().then(() => {
-            if (typeof updateStatusUI === "function") {
-              updateStatusUI("🔴", "Live stream hervat");
-            }
-          }).catch(() => {});
+          const cleanUrl = livePlayer.src.split("?")[0];
+          livePlayer.src = cleanUrl + "?t=" + Date.now();
+          livePlayer.load();
+          livePlayer.play().catch(() => {});
         }
       }
 
