@@ -824,7 +824,7 @@
             }));
 
           const el = document.getElementById("archief-lijst");
-          if (el && alleOpnames.length > 0) { bouwGemistUI(el); vulDropdown(); }
+          if (el) { bouwGemistUI(el); vulDropdown(); }
 
           const slotConfig = [
             { tijd: "07:00", matchFn: x => x.slot === "ochtend" || (x.datum || "").includes("| 07:00") },
