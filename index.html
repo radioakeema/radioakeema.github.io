@@ -664,10 +664,11 @@
         }
       }).catch(() => { document.getElementById("srRates").textContent = "SRD Actueel"; });
   </script>
-    <script>
+      <script>
     (function() {
       let alleOpnames = [];
       let actiefFilter = "all";
+      let wasLiveBeforeGemist = false;
 
       function cleanTitel(raw) {
         return String(raw || "")
@@ -675,24 +676,41 @@
           .trim() || "Radio Akeema Uitzending";
       }
 
-      // Stop Live Stream (#player) zodra on-demand audio start
+      // Stop Live Stream (#player) zodra archief of uitzendschema start, maar onthoud dat hij live was
       function stopLiveStream() {
         const livePlayer = document.getElementById("player");
         if (livePlayer && !livePlayer.paused) {
+          wasLiveBeforeGemist = true;
           if (typeof gebruikersPauze !== "undefined") gebruikersPauze = true;
           if (typeof herstelTimer !== "undefined") clearTimeout(herstelTimer);
           livePlayer.pause();
           if (typeof updateStatusUI === "function") {
-            updateStatusUI("⏸️", "Gepauzeerd (On-demand actief)");
+            updateStatusUI("⏸️", "Gepauzeerd (hervat na opname)");
           }
         }
       }
 
-      // Stop on-demand speler zodra gebruiker weer Live Luisteren start
+      // Hervat Live Stream automatisch bij stop/pauze of aflopen van archief & uitzendschema
+      function resumeLiveStreamIfNeeded() {
+        if (!wasLiveBeforeGemist) return;
+        wasLiveBeforeGemist = false;
+        const livePlayer = document.getElementById("player");
+        if (livePlayer && livePlayer.src) {
+          if (typeof gebruikersPauze !== "undefined") gebruikersPauze = false;
+          livePlayer.play().then(() => {
+            if (typeof updateStatusUI === "function") {
+              updateStatusUI("🔴", "Live stream hervat");
+            }
+          }).catch(() => {});
+        }
+      }
+
+      // Stop on-demand speler zodra gebruiker zelf weer op Live Luisteren drukt
       document.addEventListener("DOMContentLoaded", function() {
         const livePlayer = document.getElementById("player");
         if (livePlayer) {
           livePlayer.addEventListener("play", function() {
+            wasLiveBeforeGemist = false;
             const gemistAudio = document.getElementById("gemist-audio");
             if (gemistAudio && !gemistAudio.paused) gemistAudio.pause();
           });
@@ -718,6 +736,14 @@
 
         const audioEl = document.getElementById("gemist-audio");
         audioEl.addEventListener("play", stopLiveStream);
+        audioEl.addEventListener("ended", resumeLiveStreamIfNeeded);
+        audioEl.addEventListener("pause", function() {
+          setTimeout(function() {
+            if (audioEl.paused && !audioEl.seeking) {
+              resumeLiveStreamIfNeeded();
+            }
+          }, 200);
+        });
 
         container.querySelectorAll(".g-tab").forEach(btn => {
           btn.addEventListener("click", function() {
@@ -749,10 +775,10 @@
         datumEl.textContent = item.datum || "";
         if (selEl && selEl.value !== item.bestand) selEl.value = item.bestand;
 
+        if (autoPlay) stopLiveStream();
         audioEl.src = item.bestand;
         audioEl.load();
         if (autoPlay) {
-          stopLiveStream();
           audioEl.play().catch(() => {});
         }
       }
