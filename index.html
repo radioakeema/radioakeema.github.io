@@ -407,36 +407,25 @@
             }
         }
 
-    function updateMetadata() {
-      var urls = [
-                getStreamUrl("/status-json.xsl") + "?t=" + Date.now()
-            ];
-      function tryFetch(idx) {
-        if (idx >= urls.length) return;
-        fetch(urls[idx])
-          .then(function(r) { return r.json(); })
-          .then(function(data) {
-            if (!data || !data.icestats || !data.icestats.source) { tryFetch(idx + 1); return; }
-            var sources = Array.isArray(data.icestats.source) ? data.icestats.source : [data.icestats.source];
-            var current = sources.find(function(src) { return src.listenurl && src.listenurl.indexOf(actieveMount) !== -1; }) ||
-                          sources.find(function(src) { return src.listenurl && src.listenurl.endsWith("/akeema"); });
-            var rawTitle = current && (current.title || current.yp_currently_playing || (current.metadata && current.metadata.x_icy_title));
-            if (rawTitle && String(rawTitle).trim() !== "") {
-              huidigeTrack = String(rawTitle).trim();
-              var trackEl = document.getElementById("track-naam");
-              if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
-              var badgeEl = document.getElementById("live-now-playing-bar");
-              if (badgeEl) {
-                badgeEl.style.display = "block";
-                badgeEl.textContent = "🎵 Nu on air: " + huidigeTrack;
-              }
-            } else {
-              tryFetch(idx + 1);
-            }
-          }).catch(function() { tryFetch(idx + 1); });
-      }
-      tryFetch(0);
-    }
+            function updateMetadata() {
+            var studioMeta = "https://dpdns.org" + Date.now();
+            fetch(studioMeta)
+                .then(function(r) { return r.json(); })
+                .then(function(map) {
+                    var rawTitle = map[actieveMount] || map["/akeema"] || map["/licht"];
+                    if (rawTitle && String(rawTitle).trim() !== "") {
+                        huidigeTrack = String(rawTitle).trim();
+                        var trackEl = document.getElementById("track-naam");
+                        if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
+                        var badgeEl = document.getElementById("live-now-playing-bar");
+                        if (badgeEl) {
+                            badgeEl.style.display = "block";
+                            badgeEl.textContent = "🎵 Nu on air: " + huidigeTrack;
+                        }
+                    }
+                })
+                .catch(function() {});
+        }
 
     document.addEventListener("DOMContentLoaded", function() {
       var p = document.getElementById("player");
