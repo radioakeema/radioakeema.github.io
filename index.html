@@ -408,7 +408,7 @@
         }
 
             function updateMetadata() {
-            var studioMeta = "https://dpdns.org" + Date.now();
+            var studioMeta = "https://" + "studio.radioakeema." + "dpdns.org/nowplaying?t=" + Date.now();
             fetch(studioMeta)
                 .then(function(r) { return r.json(); })
                 .then(function(map) {
