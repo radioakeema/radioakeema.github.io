@@ -390,22 +390,26 @@
       });
     }
 
-    function planHerstel() {
-      if (actieveMount && !gebruikersPauze) {
-        clearTimeout(herstelTimer);
-        updateStatusUI("⏳", "Even bufferen...");
-        herstelTimer = setTimeout(function() {
-          var p = document.getElementById("player");
-          if (actieveMount && !gebruikersPauze && (p.paused || p.error || p.readyState < 3)) {
-            speel(actieveMount, actieveLabel);
-          }
-        }, 12000);
-      }
-    }
+    var laatsteTijd = 0;
+        function planHerstel() {
+            if (actieveMount && !gebruikersPauze) {
+                clearTimeout(herstelTimer);
+                var p = document.getElementById("player");
+                laatsteTijd = p ? p.currentTime : 0;
+                herstelTimer = setTimeout(function() {
+                    var p2 = document.getElementById("player");
+                    if (!p2 || gebruikersPauze || !actieveMount) return;
+                    if (p2.error || p2.ended || (p2.currentTime === laatsteTijd && !p2.paused)) {
+                        updateStatusUI("⏳", "Verbinding herstellen...");
+                        speel(actieveMount, actieveLabel);
+                    }
+                }, 8000);
+            }
+        }
 
     function updateMetadata() {
       var urls = [
-        "https://dpdns.org" + Date.now(),
+        
         getStreamUrl("/status-json.xsl") + "?t=" + Date.now()
       ];
       function tryFetch(idx) {
@@ -444,7 +448,7 @@
         gebruikersPauze = false; clearTimeout(herstelTimer); updateStatusUI("🔊", huidigeTrack);
       });
       p.addEventListener("error", planHerstel);
-      p.addEventListener("stalled", planHerstel);
+      // stalled reload disabled
       updateMetadata();
       setInterval(updateMetadata, 15000);
     });
