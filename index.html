@@ -409,9 +409,9 @@
 
     function updateMetadata() {
       var urls = [
-        
-        getStreamUrl("/status-json.xsl") + "?t=" + Date.now()
-      ];
+                "https://dpdns.org" + Date.now(),
+                getStreamUrl("/status-json.xsl") + "?t=" + Date.now()
+            ];
       function tryFetch(idx) {
         if (idx >= urls.length) return;
         fetch(urls[idx])
