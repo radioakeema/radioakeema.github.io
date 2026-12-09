@@ -436,7 +436,51 @@
         gebruikersPauze = false; clearTimeout(herstelTimer); updateStatusUI("🔊", huidigeTrack);
       });
       p.addEventListener("error", planHerstel);
-      // stalled reload disabled
+            p.addEventListener("stalled", planHerstel);
+      p.addEventListener("waiting", planHerstel);
+      p.addEventListener("ended", function() { if (!gebruikersPauze) planHerstel(); });
+
+      window.addEventListener("online", function() {
+        if (actieveMount && !gebruikersPauze) {
+          updateStatusUI("\u23F3", "Internet hersteld, verbinden...");
+          speel(actieveMount, actieveLabel);
+        }
+      });
+
+      var watchdogTijd = -1;
+      var stilstandTeller = 0;
+      setInterval(function() {
+        if (!p || gebruikersPauze || !actieveMount || p.paused) {
+          stilstandTeller = 0;
+          return;
+        }
+        if (p.currentTime === watchdogTijd) {
+          stilstandTeller++;
+          if (stilstandTeller >= 2) {
+            stilstandTeller = 0;
+            updateStatusUI("\u23F3", "Stream hapert, opnieuw verbinden...");
+            speel(actieveMount, actieveLabel);
+          }
+        } else {
+          watchdogTijd = p.currentTime;
+          stilstandTeller = 0;
+        }
+      }, 4000);
+
+      p.addEventListener("playing", function() {
+        if ("mediaSession" in navigator) {
+          try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: huidigeTrack || "Live Uitzending",
+              artist: "Radio Akeema",
+              album: actieveLabel || "The Voice of the Voiceless",
+              artwork: [{ src: "https://dpdns.org", sizes: "512x512", type: "image/png" }]
+            });
+            navigator.mediaSession.setActionHandler("play", function() { gebruikersPauze = false; speel(actieveMount, actieveLabel); });
+            navigator.mediaSession.setActionHandler("pause", function() { gebruikersPauze = true; p.pause(); });
+          } catch (e) {}
+        }
+      });
       updateMetadata();
       setInterval(updateMetadata, 15000);
     });
