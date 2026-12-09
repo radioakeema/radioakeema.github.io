@@ -436,37 +436,13 @@
         gebruikersPauze = false; clearTimeout(herstelTimer); updateStatusUI("🔊", huidigeTrack);
       });
       p.addEventListener("error", planHerstel);
-            p.addEventListener("stalled", planHerstel);
-      p.addEventListener("waiting", planHerstel);
+            // Veilig herstel alleen bij echte netwerkfout of internet-terugkeer (geen agressieve watchdog)
       p.addEventListener("ended", function() { if (!gebruikersPauze) planHerstel(); });
-
       window.addEventListener("online", function() {
-        if (actieveMount && !gebruikersPauze) {
-          updateStatusUI("\u23F3", "Internet hersteld, verbinden...");
+        if (actieveMount && !gebruikersPauze && p.paused) {
           speel(actieveMount, actieveLabel);
         }
       });
-
-      var watchdogTijd = -1;
-      var stilstandTeller = 0;
-      setInterval(function() {
-        if (!p || gebruikersPauze || !actieveMount || p.paused) {
-          stilstandTeller = 0;
-          return;
-        }
-        if (p.currentTime === watchdogTijd) {
-          stilstandTeller++;
-          if (stilstandTeller >= 2) {
-            stilstandTeller = 0;
-            updateStatusUI("\u23F3", "Stream hapert, opnieuw verbinden...");
-            speel(actieveMount, actieveLabel);
-          }
-        } else {
-          watchdogTijd = p.currentTime;
-          stilstandTeller = 0;
-        }
-      }, 4000);
-
       p.addEventListener("playing", function() {
         if ("mediaSession" in navigator) {
           try {
