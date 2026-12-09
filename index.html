@@ -295,8 +295,8 @@
         <div class="card">
           <h2><span class="live-dot"></span> Live Luisteren</h2>
           <div id="live-now-playing-bar" style="display:none;margin-bottom:10px;padding:7px 12px;border-radius:8px;background:rgba(229,161,29,0.12);border:1px solid rgba(229,161,29,0.28);color:#f5d061;font-size:0.86rem;font-weight:600;"></div>
-          <button class="btn btn-live" onclick="speel('/akeema', 'Normale Kwaliteit (128 kbps MP3)')">▶ Normale Kwaliteit (128 kbps MP3)</button>
-          <button class="btn btn-eco" onclick="speel('/licht', 'Databesparing Binnenland (64 kbps MP3)')">🌿 Databesparing Binnenland (64 kbps MP3)</button>
+          <button class="btn btn-live" onclick="speel('/akeema', 'Hoge Kwaliteit')">▶ Hoge Kwaliteit</button>
+          <button class="btn btn-eco" onclick="speel('/licht', 'Binnenland Databesparing')">🌿 Binnenland Databesparing</button>
           <audio id="player" controls preload="none"></audio>
                     <div id="status" class="now-playing">Klik op een stream hierboven om te luisteren</div>
           <div class="action-row">
@@ -356,7 +356,7 @@
   <script>
     var TUNNEL_URL = "https://stream.radioakeema.dpdns.org";
     var actieveMount = "/akeema";
-    var actieveLabel = "Normale Kwaliteit (128 kbps MP3)";
+    var actieveLabel = "Hoge Kwaliteit";
     var huidigeTrack = "Live uitzending";
     var gebruikersPauze = false;
     var herstelTimer = null;
