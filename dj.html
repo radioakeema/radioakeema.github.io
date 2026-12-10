@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
@@ -159,7 +159,12 @@
       </div>
 
   <script>
-    const STUDIO_SERVER_URL = "https://studio.radioakeema.dpdns.org";
+    const STUDIO_SERVER_URL = (() => {
+  const h = window.location.hostname;
+  if (!h || h === "localhost" || h === "127.0.0.1") return "http://127.0.0.1:8080";
+  if (/^(100\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(h)) return `http://${h}:8080`;
+  return "https://studio.radioakeema.dpdns.org";
+})();
     const DEFAULT_STREAM_URL = "https://stream.radioakeema.dpdns.org/akeema";
     function updateClock(){try{document.getElementById("surinameClock").textContent="🇸🇷 "+new Date().toLocaleTimeString("nl-NL",{timeZone:"America/Paramaribo",hour:"2-digit",minute:"2-digit",second:"2-digit"})}catch(e){}}
     setInterval(updateClock,1000);updateClock();
@@ -269,7 +274,7 @@
         const ta=document.createElement("textarea");ta.value=GUEST_VDO_URL;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);
       }
       const orig=btn.textContent;btn.textContent="✅ Gekopieerd!";setTimeout(()=>btn.textContent=orig,2500);
-      window.open("https://wa.me"+encodeURIComponent("Je bent uitgenodigd voor een live interview op Radio Akeema! Klik op deze link en sta je microfoon toe: "+GUEST_VDO_URL),"_blank","noopener");
+      window.open("https://wa.me?text=" + encodeURIComponent("Je bent uitgenodigd voor een live interview op Radio Akeema! Klik op deze link en sta je microfoon toe: "+GUEST_VDO_URL),"_blank","noopener");
     });
     document.getElementById("startCallBtn").addEventListener("click",async()=>{
       if(!isLoggedIn)return;
@@ -341,3 +346,5 @@
 </script>
 </body>
 </html>
+
+
