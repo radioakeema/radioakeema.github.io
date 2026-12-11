@@ -1,1 +1,12 @@
-[]
+{
+    "titel":  "test ochtend nieuws",
+    "datum":  "11-12-2026 | 00:31 SRT",
+    "dag":  "2026-12-11",
+    "timestamp":  1796959910,
+    "bestand":  "opnames/2026-12-11_00-31-50_news_ochtend.mp3",
+    "bronNaam":  "2026-12-11_00-31-50_test_ochtend_nieuws.mp3",
+    "rbBestand":  "2026-12-11_00-31-50.mp3",
+    "categorie":  "news",
+    "sectie":  "okanisi",
+    "slot":  "ochtend"
+}
