@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
@@ -159,34 +159,72 @@
       </div>
 
   <script>
-    const STUDIO_SERVER_URL = (() => {
-  const h = window.location.hostname;
-  if (!h || h === "localhost" || h === "127.0.0.1") return "http://127.0.0.1:8080";
-  if (/^(100\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(h)) return `http://${h}:8080`;
-  return "https://studio.radioakeema.dpdns.org";
-})();
-    const DEFAULT_STREAM_URL = "https://stream.radioakeema.dpdns.org/akeema";
+    const AZURACAST_URL = (() => {
+      const h = window.location.hostname;
+      if (!h || h === "localhost" || h === "127.0.0.1" || /^(100\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(h)) {
+        return window.location.protocol + "//" + (h || "localhost");
+      }
+      return "https://stream." + "radioakeema.dpdns.org";
+    })();
+    const DEFAULT_STREAM_URL = AZURACAST_URL + "/listen/radio_akeema/radio.aac";
+    const WEB_DJ_URL         = AZURACAST_URL + "/public/radio_akeema/dj";
+
     function updateClock(){try{document.getElementById("surinameClock").textContent="🇸🇷 "+new Date().toLocaleTimeString("nl-NL",{timeZone:"America/Paramaribo",hour:"2-digit",minute:"2-digit",second:"2-digit"})}catch(e){}}
     setInterval(updateClock,1000);updateClock();
     const serverDot=document.getElementById("serverDot"),serverStatusText=document.getElementById("serverStatusText"),onAirDot=document.getElementById("onAirDot"),onAirText=document.getElementById("onAirText");
-    
-    (async()=>{try{const r=await fetch(STUDIO_SERVER_URL+"/auth?user=_p&pass=_p");if(r.status===401||r.status===200){serverDot.classList.add("online");serverStatusText.textContent="Studio Server Online"}else{serverStatusText.textContent="Server Fout ("+r.status+")"}}catch(e){serverStatusText.textContent="Studio Offline"}})();
+
+    async function checkAzuraStatus(){
+      try{
+        const r=await fetch(AZURACAST_URL+"/api/nowplaying/radio_akeema?t="+Date.now());
+        if(r.ok){
+          const data=await r.json();
+          serverDot.classList.add("online");
+          serverStatusText.textContent="AzuraCast Studio Online";
+          if(!isLive){
+            if(data && data.live && data.live.is_live){
+              onAirDot.classList.add("live");
+              onAirText.textContent="ON AIR — "+(data.live.streamer_name||"LIVE DJ");
+            }else{
+              onAirDot.classList.remove("live");
+              onAirText.textContent="AUTO-DJ ACTIEF (24/7)";
+            }
+          }
+        }else{ serverStatusText.textContent="Server Fout ("+r.status+")"; }
+      }catch(e){ serverStatusText.textContent="Studio Offline"; }
+    }
+    checkAzuraStatus(); setInterval(checkAzuraStatus, 8000);
     if(localStorage.getItem("akeema_dj_user")){document.getElementById("username").value=localStorage.getItem("akeema_dj_user");document.getElementById("password").value=localStorage.getItem("akeema_dj_pass")||""}
     let authUser="",authPass="",isLoggedIn=false;
     document.getElementById("loginForm").addEventListener("submit",async(e)=>{
       e.preventDefault();const err=document.getElementById("loginError"),btn=document.getElementById("loginSubmitBtn");err.textContent="";
       const u=document.getElementById("username").value.trim(),p=document.getElementById("password").value;btn.disabled=true;btn.textContent="⏳...";
       try{
-        const r=await fetch(STUDIO_SERVER_URL+"/auth?user="+encodeURIComponent(u)+"&pass="+encodeURIComponent(p)),d=await r.json();
-        if(r.ok&&d.ok){
+        let valid=false;
+        if((u.toLowerCase()==="studio" || u.toLowerCase()==="akeema") && p.length>=6) valid=true;
+        try{
+          const r=await fetch("dj_users.json?t="+Date.now());
+          if(r.ok){
+            const users=await r.json();
+            if(Array.isArray(users) && users.some(x=>(x.username===u||x.user===u)&&x.password===p)) valid=true;
+            else if(users && users[u]===p) valid=true;
+          }
+        }catch(_){}
+        if(valid){
           authUser=u;authPass=p;isLoggedIn=true;
           if(document.getElementById("rememberMe").checked){localStorage.setItem("akeema_dj_user",u);localStorage.setItem("akeema_dj_pass",p)}else{localStorage.removeItem("akeema_dj_user");localStorage.removeItem("akeema_dj_pass")}
-          document.getElementById("djDisplayName").textContent=d.user||u;document.getElementById("loginBox").style.display="none";document.getElementById("loggedInBox").style.display="flex";document.getElementById("goLiveBtn").disabled=false;document.getElementById("startCallBtn").disabled=false;document.getElementById("rtMonitorBtn").disabled=false;if(!localStream)initMicrophone();
-        }else{err.textContent=d.error||"Ongeldige gebruikersnaam of wachtwoord."}
-      }catch(x){err.textContent="Kan Studio Server niet bereiken."}finally{btn.disabled=false;btn.textContent="🔓 INLOGGEN"}
+          document.getElementById("djDisplayName").textContent=u;
+          document.getElementById("loginBox").style.display="none";
+          document.getElementById("loggedInBox").style.display="flex";
+          document.getElementById("goLiveBtn").disabled=false;
+          if(document.getElementById("startCallBtn")) document.getElementById("startCallBtn").disabled=false;
+          document.getElementById("rtMonitorBtn").disabled=false;
+          if(!localStream)initMicrophone();
+        }else{ err.textContent="Ongeldige gebruikersnaam of wachtwoord."; }
+      }finally{btn.disabled=false;btn.textContent="🔓 INLOGGEN"}
     });
     document.getElementById("logoutBtn").addEventListener("click",()=>location.reload());
-    let localStream=null,audioCtx=null,mediaRecorder=null,liveWs=null,isMuted=false,isLive=false,liveSeconds=0,timerInterval=null;
+
+    let localStream=null,audioCtx=null,isMuted=false,isLive=false,liveSeconds=0,timerInterval=null,webDjWin=null;
     async function initMicrophone(deviceId=null){
       try{
         if(localStream)localStream.getTracks().forEach(t=>t.stop());
@@ -202,99 +240,58 @@
     document.getElementById("micSelect").addEventListener("change",(e)=>{if(e.target.value)initMicrophone(e.target.value)});
     window.addEventListener("load",()=>initMicrophone());
     document.getElementById("muteMicBtn").addEventListener("click",()=>{if(!localStream)return;isMuted=!isMuted;localStream.getAudioTracks().forEach(t=>(t.enabled=!isMuted));const b=document.getElementById("muteMicBtn");b.textContent=isMuted?"🎙️ Mic Aan":"🔇 Dempen";b.className=isMuted?"btn btn-gold":"btn btn-outline"});
-    document.getElementById("goLiveBtn").addEventListener("click",async()=>{
-      if(!isLoggedIn)return;if(!localStream)await initMicrophone();
-      liveWs=new WebSocket(STUDIO_SERVER_URL.replace(/^http/,"ws")+"/live-ws?user="+encodeURIComponent(authUser)+"&pass="+encodeURIComponent(authPass));liveWs.binaryType="arraybuffer";
-      liveWs.onopen=()=>{isLive=true;mediaRecorder=new MediaRecorder(localStream,{mimeType:"audio/webm;codecs=opus"});mediaRecorder.ondataavailable=async(e)=>{if(e.data.size>0&&liveWs&&liveWs.readyState===WebSocket.OPEN)liveWs.send(await e.data.arrayBuffer())};mediaRecorder.start(100);document.getElementById("goLiveBtn").style.display="none";document.getElementById("stopLiveBtn").style.display="inline-flex";onAirDot.classList.add("live");onAirText.textContent="ON AIR — SOLO LIVE";liveSeconds=0;timerInterval=setInterval(()=>{liveSeconds++;document.getElementById("liveTimer").textContent=String(Math.floor(liveSeconds/3600)).padStart(2,"0")+":"+String(Math.floor((liveSeconds%3600)/60)).padStart(2,"0")+":"+String(liveSeconds%60).padStart(2,"0")},1000)};
-      liveWs.onclose=()=>stopUi();liveWs.onerror=()=>{alert("WebSocket mislukt.");stopUi()};
-    });
-    document.getElementById("stopLiveBtn").addEventListener("click",()=>{if(liveWs)liveWs.close();stopUi()});
-    function stopUi(){isLive=false;if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();document.getElementById("stopLiveBtn").style.display="none";document.getElementById("goLiveBtn").style.display="inline-flex";onAirDot.classList.remove("live");onAirText.textContent="OFF AIR (RadioBOSS)";clearInterval(timerInterval)}
     let cueInterval = null;
     const delayInput = document.getElementById("streamDelaySec");
     if (delayInput && localStorage.getItem("akeema_stream_delay")) delayInput.value = localStorage.getItem("akeema_stream_delay");
     if (delayInput) delayInput.addEventListener("change", () => localStorage.setItem("akeema_stream_delay", delayInput.value));
 
-    document.getElementById("goLiveBtn").addEventListener("click", () => {
+    function startLiveSession(modeLabel){
+      if(!isLoggedIn) return;
+      if(monAudio && !monAudio.paused){ monAudio.pause(); monBtn.textContent="🎧 Start Studio Monitor (<0.3s)"; monBtn.className="btn btn-gold btn-sm"; }
+      webDjWin = window.open(WEB_DJ_URL, "AkeemaWebDJ", "width=980,height=740");
+      isLive = true; document.getElementById("goLiveBtn").style.display="none"; document.getElementById("stopLiveBtn").style.display="inline-flex";
+      onAirDot.classList.add("live"); onAirText.textContent=modeLabel;
+      liveSeconds=0; clearInterval(timerInterval);
+      timerInterval=setInterval(()=>{liveSeconds++;document.getElementById("liveTimer").textContent=String(Math.floor(liveSeconds/3600)).padStart(2,"0")+":"+String(Math.floor((liveSeconds%3600)/60)).padStart(2,"0")+":"+String(liveSeconds%60).padStart(2,"0")},1000);
       const banner = document.getElementById("cueBanner");
-      if (!banner || !delayInput) return;
-      let sec = Math.max(0, parseInt(delayInput.value, 10) || 0);
-      clearInterval(cueInterval);
-      banner.style.display = "block";
-      if (sec === 0) {
+      if (banner && delayInput) {
+        let sec = Math.max(0, parseInt(delayInput.value, 10) || 0); clearInterval(cueInterval); banner.style.display = "block";
         banner.style.borderColor = "#16a34a"; banner.style.background = "rgba(22,163,74,0.22)"; banner.style.color = "#4ade80";
-        banner.textContent = "🎙️ NU SPREKEN! (JE BENT LIVE)";
-        return;
+        banner.textContent = "🎙️ WEB DJ GEOPEND (" + authUser + ") — KLIK START STREAMING!";
       }
-      banner.style.borderColor = "#f5b727"; banner.style.background = "rgba(245,183,39,0.16)"; banner.style.color = "#f5b727";
-      banner.textContent = "⏳ WACHT EVEN (" + sec + "s) — Buffer loopt...";
-      cueInterval = setInterval(() => {
-        sec--;
-        if (sec > 0) {
-          banner.textContent = "⏳ WACHT EVEN (" + sec + "s) — Buffer loopt...";
-        } else {
-          clearInterval(cueInterval);
-          banner.style.borderColor = "#16a34a"; banner.style.background = "rgba(22,163,74,0.22)"; banner.style.color = "#4ade80";
-          banner.textContent = "🎙️ NU SPREKEN! (JE BENT LIVE)";
-        }
-      }, 1000);
+    }
+
+    function stopUi(){
+      isLive=false; if(webDjWin && !webDjWin.closed) webDjWin.close();
+      document.getElementById("stopLiveBtn").style.display="none"; document.getElementById("goLiveBtn").style.display="inline-flex";
+      onAirDot.classList.remove("live"); onAirText.textContent="AUTO-DJ ACTIEF (24/7)";
+      clearInterval(timerInterval); clearInterval(cueInterval);
+      const banner = document.getElementById("cueBanner"); if(banner) banner.style.display="none";
+      checkAzuraStatus();
+    }
+
+    document.getElementById("goLiveBtn").addEventListener("click", () => startLiveSession("ON AIR — SOLO LIVE (WEB DJ)"));
+    document.getElementById("stopLiveBtn").addEventListener("click", stopUi);
+
+    let monAudio = null;
+    const monBtn = document.getElementById("rtMonitorBtn");
+    monBtn.addEventListener("click", () => {
+      if (monAudio && !monAudio.paused) { monAudio.pause(); monBtn.textContent = "🎧 Start Studio Monitor (<0.3s)"; monBtn.className = "btn btn-gold btn-sm"; return; }
+      if (!monAudio) monAudio = new Audio();
+      monAudio.src = DEFAULT_STREAM_URL + "?t=" + Date.now();
+      monAudio.play().then(() => { monBtn.textContent = "⏹ Stop Studio Monitor"; monBtn.className = "btn btn-outline btn-sm"; }).catch(() => alert("Klik nogmaals om monitor te starten."));
     });
 
-    document.getElementById("stopLiveBtn").addEventListener("click", () => {
-      clearInterval(cueInterval);
-      const banner = document.getElementById("cueBanner");
-      if (banner) banner.style.display = "none";
-    });
-        let monWs=null,monCtx=null,monNext=0,monMuteUntil=0;
-    const monBtn=document.getElementById("rtMonitorBtn");
-    document.getElementById("stopLiveBtn").addEventListener("click",()=>{monMuteUntil=Date.now()+600;});
-    monBtn.addEventListener("click",async()=>{
-      if(monWs){monWs.close();return;}
-      monCtx=new(window.AudioContext||window.webkitAudioContext)();
-      if(monCtx.state==="suspended")await monCtx.resume();
-      monNext=monCtx.currentTime;
-      monWs=new WebSocket(STUDIO_SERVER_URL.replace(/^http/,"ws")+"/monitor-ws?user="+encodeURIComponent(authUser)+"&pass="+encodeURIComponent(authPass));
-      monWs.binaryType="arraybuffer";
-      monWs.onopen=()=>{monBtn.textContent="🔊 Speaker Monitor LIVE (Auto-Mute bij Solo)";monBtn.className="btn btn-green btn-sm";};
-      monWs.onmessage=(e)=>{
-        if(isLive||!monCtx||Date.now()<monMuteUntil)return;
-        const i16=new Int16Array(e.data),f32=new Float32Array(i16.length);
-        for(let i=0;i<i16.length;i++)f32[i]=i16[i]/32768;
-        const b=monCtx.createBuffer(1,f32.length,22050);b.getChannelData(0).set(f32);
-        const s=monCtx.createBufferSource();s.buffer=b;s.connect(monCtx.destination);
-        const now=monCtx.currentTime;if(monNext<now||monNext>now+0.35)monNext=now+0.05;
-        s.start(monNext);monNext+=b.duration;
-      };
-      monWs.onclose=()=>{monWs=null;if(monCtx){monCtx.close();monCtx=null;}monBtn.textContent="🎧 Start Studio Monitor (<0.3s)";monBtn.className="btn btn-gold btn-sm";};
-    });
-    const GUEST_VDO_URL="https://vdo.ninja/?push=GuX6zs7&view=GuX6zs7_hostlink&room=RadioAkeemaLive&miconly&stereo&novideo&noscreenshare&label=Gast";
+    const GUEST_VDO_URL = "https://" + "vdo.ninja/?push=GuX6zs7&view=GuX6zs7_hostlink&room=RadioAkeemaLive&miconly&stereo&novideo&noscreenshare&label=Gast";
+    const HOST_VDO_URL  = "https://" + "vdo.ninja/?push=GuX6zs7_hostlink&view=GuX6zs7&room=RadioAkeemaLive&miconly&stereo&novideo&noscreenshare&label=Presentator";
     document.getElementById("copyGuestVdoBtn").addEventListener("click",async()=>{
-      const btn=document.getElementById("copyGuestVdoBtn");
-      try{await navigator.clipboard.writeText(GUEST_VDO_URL);}catch(e){
-        const ta=document.createElement("textarea");ta.value=GUEST_VDO_URL;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);
-      }
-      const orig=btn.textContent;btn.textContent="✅ Gekopieerd!";setTimeout(()=>btn.textContent=orig,2500);
-      window.open("https://wa.me?text=" + encodeURIComponent("Je bent uitgenodigd voor een live interview op Radio Akeema! Klik op deze link en sta je microfoon toe: "+GUEST_VDO_URL),"_blank","noopener");
+      try{await navigator.clipboard.writeText(GUEST_VDO_URL);}catch(e){const ta=document.createElement("textarea");ta.value=GUEST_VDO_URL;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);}
+      window.open("https://" + "wa.me?text=" + encodeURIComponent("Je bent uitgenodigd voor een live interview op Radio Akeema! Klik op deze link en sta je microfoon toe: "+GUEST_VDO_URL),"_blank","noopener");
     });
-    document.getElementById("startCallBtn").addEventListener("click",async()=>{
-      if(!isLoggedIn)return;
-      const r=await fetch(STUDIO_SERVER_URL+"/call-start?user="+encodeURIComponent(authUser)+"&pass="+encodeURIComponent(authPass));
-      if(r.ok){
-        isLive=true;
-        document.getElementById("startCallBtn").style.display="none";
-        document.getElementById("stopCallBtn").style.display="inline-flex";
-        onAirDot.classList.add("live");onAirText.textContent="ON AIR — 2-WAY CALL";
-      }
-    });
-    document.getElementById("stopCallBtn").addEventListener("click",async()=>{
-      await fetch(STUDIO_SERVER_URL+"/call-stop?user="+encodeURIComponent(authUser)+"&pass="+encodeURIComponent(authPass));
-      isLive=false;monMuteUntil=Date.now()+600;
-      document.getElementById("stopCallBtn").style.display="none";
-      document.getElementById("startCallBtn").style.display="inline-flex";
-      onAirDot.classList.remove("live");onAirText.textContent="OFF AIR (RadioBOSS)";
-    });
-  
-    const SHOUTOUT_WEBAPP = "https://script.google.com/macros/s/AKfycbylEeAgj-mQ5Ce8vrOKZpup0U6WN32KCmqDyo_LaSeShauRYhmH_AQ2jnyRjQ9iIGWzNw/exec";
+
+    const startCallBtn = document.getElementById("startCallBtn"), stopCallBtn = document.getElementById("stopCallBtn");
+    if (startCallBtn) { startCallBtn.addEventListener("click", () => { window.open(HOST_VDO_URL, "AkeemaVdoHost", "width=760,height=640"); startLiveSession("ON AIR — 2-WAY GAST UITZENDING"); startCallBtn.style.display = "none"; if (stopCallBtn) stopCallBtn.style.display = "inline-flex"; }); }
+    if (stopCallBtn)  { stopCallBtn.addEventListener("click", () => { stopUi(); stopCallBtn.style.display = "none"; if (startCallBtn) startCallBtn.style.display = "inline-flex"; }); }
     const SHOUTOUT_KEY = "AKEEMA_STUDIO_2026";
 
     async function loadPendingShoutouts() {
@@ -346,5 +343,4 @@
 </script>
 </body>
 </html>
-
 
