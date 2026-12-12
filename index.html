@@ -295,8 +295,8 @@
         <div class="card">
           <h2><span class="live-dot"></span> Live Luisteren</h2>
           <div id="live-now-playing-bar" style="display:none;margin-bottom:10px;padding:7px 12px;border-radius:8px;background:rgba(229,161,29,0.12);border:1px solid rgba(229,161,29,0.28);color:#f5d061;font-size:0.86rem;font-weight:600;"></div>
-          <button class="btn btn-live" onclick="speel('/akeema', 'Hoge Kwaliteit')">▶ Hoge Kwaliteit</button>
-          <button class="btn btn-eco" onclick="speel('/licht', 'Binnenland Databesparing')">🌿 Binnenland Databesparing</button>
+          <button class="btn btn-live" onclick="speel('/listen/radio_akeema/radio.aac', 'Hoge Kwaliteit')">▶ Hoge Kwaliteit</button>
+          <button class="btn btn-eco" onclick="speel('/listen/radio_akeema/eco.aac', 'Binnenland Databesparing')">🌿 Binnenland Databesparing</button>
           <audio id="player" controls preload="none"></audio>
                     <div id="status" class="now-playing">Klik op een stream hierboven om te luisteren</div>
           <div class="action-row">
@@ -355,7 +355,7 @@
   </div>
   <script>
     var TUNNEL_URL = "https://stream.radioakeema.dpdns.org";
-    var actieveMount = "/akeema";
+    var actieveMount = "/listen/radio_akeema/radio.aac";
     var actieveLabel = "Hoge Kwaliteit";
     var huidigeTrack = "Live uitzending";
     var gebruikersPauze = false;
@@ -364,7 +364,7 @@
     function getStreamUrl(mount) {
       var h = window.location.hostname;
       var isLocal = (h === "localhost" || h === "127.0.0.1" || h.indexOf("192.168.") === 0);
-      return isLocal ? (window.location.protocol + "//" + h + ":8000" + mount) : (TUNNEL_URL + mount);
+      return isLocal ? (window.location.protocol + "//" + h + mount) : (TUNNEL_URL + mount);
     }
 
     function updateStatusUI(icoon, tekst) {
@@ -408,11 +408,14 @@
         }
 
             function updateMetadata() {
-            var studioMeta = "https://" + "studio.radioakeema." + "dpdns.org/nowplaying?t=" + Date.now();
-            fetch(studioMeta)
+            var h = window.location.hostname;
+            var isLocal = (h === "localhost" || h === "127.0.0.1" || h.indexOf("192.168.") === 0);
+            var apiBase = isLocal ? (window.location.protocol + "//" + h) : TUNNEL_URL;
+            fetch(apiBase + "/api/nowplaying/radio_akeema?t=" + Date.now())
                 .then(function(r) { return r.json(); })
-                .then(function(map) {
-                    var rawTitle = map[actieveMount] || map["/akeema"] || map["/licht"];
+                .then(function(data) {
+                    var np = (data && data.now_playing && data.now_playing.song) ? data.now_playing.song : null;
+                    var rawTitle = np ? (np.artist ? (np.artist + " - " + np.title) : np.title) : "Live uitzending";
                     if (rawTitle && String(rawTitle).trim() !== "") {
                         huidigeTrack = String(rawTitle).trim();
                         var trackEl = document.getElementById("track-naam");
