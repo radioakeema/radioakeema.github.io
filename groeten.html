@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radio Akeema — Groeten Goedkeuren</title>
+  <meta name="theme-color" content="#0f172a">
+  <link rel="apple-touch-icon" href="logo_3d.png">
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; padding: 16px; }
+    .wrap { max-width: 540px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px; }
+    h1 { font-size: 1.2rem; margin: 0; color: #fbbf24; }
+    .card { background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .meta { font-size: 0.85rem; color: #fbbf24; font-weight: 700; margin-bottom: 4px; }
+    .meta span { color: #94a3b8; font-weight: 400; }
+    .msg { font-size: 1rem; line-height: 1.4; margin: 8px 0 12px; color: #fff; }
+    .btns { display: flex; gap: 10px; }
+    button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    .btn-ok { background: #16a34a; color: #fff; }
+    .btn-del { background: rgba(239, 68, 68, 0.18); border: 1px solid #ef4444; color: #fca5a5; flex: 0.45; }
+    .btn-ref { background: rgba(255,255,255,0.1); color: #fff; padding: 8px 12px; font-size: 0.85rem; flex: none; }
+    input { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #0f172a; color: #fff; font-size: 1rem; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>📣 Groeten Moderatie</h1>
+      <button class="btn-ref" onclick="loadPending()">↻ Ververs</button>
+    </div>
+
+    <div id="pinBox" class="card">
+      <p style="margin-top:0;font-size:0.9rem;color:#cbd5e1;">Voer je Studio PIN in (wordt onthouden op je telefoon):</p>
+      <input type="password" id="pinInput" placeholder="Studio PIN">
+      <button class="btn-ok" style="width:100%;" onclick="savePin()">🔓 Openen</button>
+    </div>
+
+    <div id="listBox" style="display:none;">
+      <div id="pendingList" style="color:#94a3b8;text-align:center;padding:20px;">Laden...</div>
+    </div>
+  </div>
+
+  <script>
+    const SHOUTOUT_WEBAPP = "https://script.google.com/macros/s/AKfycbylEeAgj-mQ5Ce8vrOKZpup0U6WN32KCmqDyo_LaSeShauRYhmH_AQ2jnyRjQ9iIGWzNw/exec";
+    let studioKey = localStorage.getItem("akeema_so_key") || "";
+
+    if (studioKey) {
+      document.getElementById("pinBox").style.display = "none";
+      document.getElementById("listBox").style.display = "block";
+      loadPending();
+    }
+
+    function savePin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (!val) return;
+      studioKey = val;
+      localStorage.setItem("akeema_so_key", studioKey);
+      document.getElementById("pinBox").style.display = "none";
+      document.getElementById("listBox").style.display = "block";
+      loadPending();
+    }
+
+    async function loadPending() {
+      const box = document.getElementById("pendingList");
+      try {
+        const res = await fetch(SHOUTOUT_WEBAPP + "?action=pending&key=" + encodeURIComponent(studioKey) + "&t=" + Date.now());
+        const items = await res.json();
+        if (items && items.error) {
+          localStorage.removeItem("akeema_so_key");
+          alert("Onjuiste Studio PIN.");
+          location.reload();
+          return;
+        }
+        if (!Array.isArray(items) || items.length === 0) {
+          box.innerHTML = "✅ Geen wachtende groeten op dit moment.";
+          return;
+        }
+        box.innerHTML = items.map(item => 
+          <div id="row- + item.row + " class="card">
+            <div class="meta"> + esc(item.naam) +  <span>( + esc(item.locatie) + ) •  + esc(item.datum) + </span></div>
+            <div class="msg"> + esc(item.bericht) + </div>
+            <div class="btns">
+              <button class="btn-ok" onclick="moderate( + item.row + , 'approve')">✅ Goedkeuren</button>
+              <button class="btn-del" onclick="moderate( + item.row + , 'delete')">🗑️</button>
+            </div>
+          </div>
+        ).join("");
+      } catch (e) {
+        box.textContent = "⚠️ Kan wachtende groeten niet laden.";
+      }
+    }
+
+    async function moderate(row, action) {
+      const el = document.getElementById("row-" + row);
+      if (el) el.style.opacity = "0.4";
+      try {
+        await fetch(SHOUTOUT_WEBAPP, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ key: studioKey, row: row, action: action })
+        });
+        setTimeout(loadPending, 1200);
+      } catch (e) {
+        if (el) el.style.opacity = "1";
+      }
+    }
+
+    function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    setInterval(() => { if (studioKey) loadPending(); }, 15000);
+  </script>
+</body>
+</html>
