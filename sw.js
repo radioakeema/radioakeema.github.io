@@ -9,3 +9,4 @@ self.addEventListener("fetch", (e) => {
   if (e.request.url.includes("stream.radioakeema.dpdns.org") || e.request.url.includes("google.com")) return;
   e.respondWith(fetch(e.request));
 });
+
