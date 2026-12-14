@@ -1,6 +1,6 @@
 [
     {
-        "titel":  "Ochtendgroet \u0026 Nieuws (11-12-2026)",
+        "titel":  "Ochtendgroet \u0026 Nieuws",
         "datum":  "11-12-2026 | 07:00",
         "dag":  "2026-12-11",
         "timestamp":  1796961180,
@@ -10,7 +10,7 @@
         "slot":  "ochtend"
     },
     {
-        "titel":  "Ochtendgroet \u0026 Nieuws (11-12-2026)",
+        "titel":  "Ochtendgroet \u0026 Nieuws",
         "datum":  "11-12-2026 | 07:00",
         "dag":  "2026-12-11",
         "timestamp":  1796961240,
@@ -20,7 +20,7 @@
         "slot":  "ochtend"
     },
     {
-        "titel":  "Ochtendgroet \u0026 Nieuws (11-12-2026)",
+        "titel":  "Ochtendgroet \u0026 Nieuws",
         "datum":  "11-12-2026 | 07:00",
         "dag":  "2026-12-11",
         "timestamp":  1796961300,
@@ -30,7 +30,7 @@
         "slot":  "ochtend"
     },
     {
-        "titel":  "Uitzending 05-12-2026",
+        "titel":  "Uitzending",
         "datum":  "05-12-2026 | 01:18",
         "dag":  "2026-12-05",
         "timestamp":  1796444280,
@@ -50,7 +50,7 @@
         "slot":  "story"
     },
     {
-        "titel":  "Binnenland \u0026 Diaspora Update (11-12-2026)",
+        "titel":  "Binnenland \u0026 Diaspora Update",
         "datum":  "11-12-2026 | 18:00",
         "dag":  "2026-12-11",
         "timestamp":  1796959560,
@@ -60,7 +60,7 @@
         "slot":  "avond"
     },
     {
-        "titel":  "Ochtendgroet \u0026 Nieuws (11-12-2026)",
+        "titel":  "Ochtendgroet \u0026 Nieuws",
         "datum":  "11-12-2026 | 07:00",
         "dag":  "2026-12-11",
         "timestamp":  1796959680,
@@ -70,7 +70,7 @@
         "slot":  "ochtend"
     },
     {
-        "titel":  "Ochtendgroet \u0026 Nieuws (05-12-2026)",
+        "titel":  "Ochtendgroet \u0026 Nieuws",
         "datum":  "05-12-2026 | 07:00",
         "dag":  "2026-12-05",
         "timestamp":  1796470620,
@@ -80,7 +80,7 @@
         "slot":  "ochtend"
     },
     {
-        "titel":  "Middagmagazine \u0026 Nieuws (05-12-2026)",
+        "titel":  "Middagmagazine \u0026 Nieuws",
         "datum":  "05-12-2026 | 12:00",
         "dag":  "2026-12-05",
         "timestamp":  1796444220,
@@ -100,7 +100,7 @@
         "slot":  "story"
     },
     {
-        "titel":  "Binnenland \u0026 Diaspora Update (05-12-2026)",
+        "titel":  "Binnenland \u0026 Diaspora Update",
         "datum":  "05-12-2026 | 18:00",
         "dag":  "2026-12-05",
         "timestamp":  1796444580,
