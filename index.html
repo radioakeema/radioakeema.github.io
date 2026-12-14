@@ -380,7 +380,7 @@
       gebruikersPauze = false;
       updateStatusUI("⏳", "Verbinden met stream...");
       p.pause();
-      p.src = getStreamUrl(actieveMount) + "?t=" + Date.now();
+      p.src = getStreamUrl(actieveMount);
       p.load();
       p.play().then(function() {
         updateStatusUI("🔊", huidigeTrack);
@@ -403,7 +403,7 @@
                         updateStatusUI("⏳", "Verbinding herstellen...");
                         speel(actieveMount, actieveLabel);
                     }
-                }, 8000);
+                }, 1500);
             }
         }
 
@@ -881,6 +881,7 @@
   </script>
 </body>
 </html>
+
 
 
 
