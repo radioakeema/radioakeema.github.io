@@ -354,17 +354,19 @@
     <footer>&copy; 2026 Radio Akeema — Alle rechten voorbehouden • The Voice of the Voiceless • Paramaribo &amp; Binnenland Suriname</footer>
   </div>
   <script>
-    var TUNNEL_URL = "https://stream.radioakeema.dpdns.org";
+        var TUNNEL_URL = "https://stream." + "radioakeema.dpdns.org";
     var actieveMount = "/listen/radio_akeema/radio.mp3";
     var actieveLabel = "Hoge Kwaliteit";
     var huidigeTrack = "Live uitzending";
     var gebruikersPauze = false;
     var herstelTimer = null;
+    var laatsteTijd = 0;
 
     function getStreamUrl(mount) {
       var h = window.location.hostname;
       var isLocal = (h === "localhost" || h === "127.0.0.1" || h.indexOf("192.168.") === 0);
-      return isLocal ? (window.location.protocol + "//" + h + mount) : (TUNNEL_URL + mount);
+      var base = isLocal ? (window.location.protocol + "//" + h + mount) : (TUNNEL_URL + mount);
+      return base + "?t=" + Date.now();
     }
 
     function updateStatusUI(icoon, tekst) {
@@ -378,6 +380,7 @@
       actieveMount = mount || actieveMount;
       actieveLabel = label || actieveLabel;
       gebruikersPauze = false;
+      laatsteTijd = 0;
       updateStatusUI("⏳", "Verbinden met stream...");
       p.pause();
       p.src = getStreamUrl(actieveMount);
@@ -390,48 +393,44 @@
       });
     }
 
-    var laatsteTijd = 0;
-        function planHerstel() {
-            if (actieveMount && !gebruikersPauze) {
-                clearTimeout(herstelTimer);
-                var p = document.getElementById("player");
-                laatsteTijd = p ? p.currentTime : 0;
-                herstelTimer = setTimeout(function() {
-                    var p2 = document.getElementById("player");
-                    if (!p2 || gebruikersPauze || !actieveMount) return;
-                    if (p2.error || p2.ended) {
-                        updateStatusUI("⏳", "Verbinding herstellen...");
-                        speel(actieveMount, actieveLabel);
-                    }
-                }, 1500);
-            }
-        }
+    function planHerstel() {
+      if (actieveMount && !gebruikersPauze) {
+        clearTimeout(herstelTimer);
+        herstelTimer = setTimeout(function() {
+          var p2 = document.getElementById("player");
+          if (!p2 || gebruikersPauze || !actieveMount) return;
+          updateStatusUI("⏳", "Verbinding herstellen...");
+          speel(actieveMount, actieveLabel);
+        }, 2500);
+      }
+    }
 
-            function updateMetadata() {
-            var h = window.location.hostname;
-            var isLocal = (h === "localhost" || h === "127.0.0.1" || h.indexOf("192.168.") === 0);
-            var apiBase = isLocal ? (window.location.protocol + "//" + h) : TUNNEL_URL;
-            var iceUrl = isLocal ? (window.location.protocol + "//" + h + ":8000/status-json.xsl?t=" + Date.now()) : (TUNNEL_URL + "/status-json.xsl?t=" + Date.now());
-            fetch(iceUrl)
-                .then(function(r) { return r.json(); })
-                .then(function(data) {
-                    var srcs = (data && data.icestats && data.icestats.source) ? data.icestats.source : [];
-                    if (!Array.isArray(srcs)) srcs = [srcs];
-                    var activeSrc = srcs.find(function(s) { return s && s.title; }) || srcs[0] || {};
-                    var rawTitle = activeSrc.title ? activeSrc.title : "Live uitzending";
-                    if (rawTitle && String(rawTitle).trim() !== "") {
-                        huidigeTrack = String(rawTitle).trim();
-                        var trackEl = document.getElementById("track-naam");
-                        if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
-                        var badgeEl = document.getElementById("live-now-playing-bar");
-                        if (badgeEl) {
-                            badgeEl.style.display = "block";
-                            badgeEl.textContent = "🎵 Nu on air: " + huidigeTrack;
-                        }
-                    }
-                })
-                .catch(function() {});
-        }
+    function updateMetadata() {
+      var h = window.location.hostname;
+      var isLocal = (h === "localhost" || h === "127.0.0.1" || h.indexOf("192.168.") === 0);
+      var apiBase = isLocal ? (window.location.protocol + "//" + h) : TUNNEL_URL;
+      fetch(apiBase + "/api/nowplaying/radio_akeema?t=" + Date.now())
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var rawTitle = (data && data.now_playing && data.now_playing.song && data.now_playing.song.text)
+            ? data.now_playing.song.text
+            : "Live uitzending";
+          if (data && data.live && data.live.is_live) {
+            rawTitle = "🎙️ LIVE: " + (data.live.streamer_name || "Radio Akeema");
+          }
+          if (rawTitle && String(rawTitle).trim() !== "") {
+            huidigeTrack = String(rawTitle).trim();
+            var trackEl = document.getElementById("track-naam");
+            if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
+            var badgeEl = document.getElementById("live-now-playing-bar");
+            if (badgeEl) {
+              badgeEl.style.display = "block";
+              badgeEl.textContent = "🎵 Nu on air: " + huidigeTrack;
+            }
+          }
+        })
+        .catch(function() {});
+    }
 
     document.addEventListener("DOMContentLoaded", function() {
       var p = document.getElementById("player");
@@ -442,7 +441,17 @@
         gebruikersPauze = false; clearTimeout(herstelTimer); updateStatusUI("🔊", huidigeTrack);
       });
       p.addEventListener("error", planHerstel);
-            p.addEventListener("ended", function() { if (!gebruikersPauze) planHerstel(); });
+      p.addEventListener("stalled", planHerstel);
+      p.addEventListener("ended", function() { if (!gebruikersPauze) planHerstel(); });
+
+      setInterval(function() {
+        if (!p || gebruikersPauze || p.paused) return;
+        if (p.currentTime === laatsteTijd && p.readyState < 3) {
+          planHerstel();
+        }
+        laatsteTijd = p.currentTime;
+      }, 4000);
+
       window.addEventListener("online", function() {
         if (actieveMount && !gebruikersPauze && p.paused) {
           speel(actieveMount, actieveLabel);
@@ -455,7 +464,7 @@
               title: huidigeTrack || "Live Uitzending",
               artist: "Radio Akeema",
               album: actieveLabel || "The Voice of the Voiceless",
-              artwork: [{ src: "https://radioakeema.dpdns.org/logo_3d.png", sizes: "512x512", type: "image/png" }]
+              artwork: [{ src: "https://" + "radioakeema.dpdns.org/logo_3d.png", sizes: "512x512", type: "image/png" }]
             });
             navigator.mediaSession.setActionHandler("play", function() { gebruikersPauze = false; speel(actieveMount, actieveLabel); });
             navigator.mediaSession.setActionHandler("pause", function() { gebruikersPauze = true; p.pause(); });
@@ -881,6 +890,7 @@
   </script>
 </body>
 </html>
+
 
 
 

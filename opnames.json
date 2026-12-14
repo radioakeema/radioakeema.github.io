@@ -1,35 +1,5 @@
 [
     {
-        "titel":  "Ochtendgroet \u0026 Nieuws",
-        "datum":  "11-12-2026 | 07:00",
-        "dag":  "2026-12-11",
-        "timestamp":  1796961180,
-        "bestand":  "opnames/2026-12-11_00-53-27_news_ochtend.mp3",
-        "categorie":  "news",
-        "sectie":  "okanisi",
-        "slot":  "ochtend"
-    },
-    {
-        "titel":  "Ochtendgroet \u0026 Nieuws",
-        "datum":  "11-12-2026 | 07:00",
-        "dag":  "2026-12-11",
-        "timestamp":  1796961240,
-        "bestand":  "opnames/2026-12-11_00-54-40_news_ochtend.mp3",
-        "categorie":  "news",
-        "sectie":  "okanisi",
-        "slot":  "ochtend"
-    },
-    {
-        "titel":  "Ochtendgroet \u0026 Nieuws",
-        "datum":  "11-12-2026 | 07:00",
-        "dag":  "2026-12-11",
-        "timestamp":  1796961300,
-        "bestand":  "opnames/2026-12-11_00-55-19_news_ochtend.mp3",
-        "categorie":  "news",
-        "sectie":  "okanisi",
-        "slot":  "ochtend"
-    },
-    {
         "titel":  "Uitzending",
         "datum":  "05-12-2026 | 01:18",
         "dag":  "2026-12-05",
@@ -50,46 +20,6 @@
         "slot":  "story"
     },
     {
-        "titel":  "Binnenland \u0026 Diaspora Update",
-        "datum":  "11-12-2026 | 18:00",
-        "dag":  "2026-12-11",
-        "timestamp":  1796959560,
-        "bestand":  "opnames/2026-12-11_00-26-47_news_avond.mp3",
-        "categorie":  "news",
-        "sectie":  "nederlands",
-        "slot":  "avond"
-    },
-    {
-        "titel":  "Ochtendgroet \u0026 Nieuws",
-        "datum":  "11-12-2026 | 07:00",
-        "dag":  "2026-12-11",
-        "timestamp":  1796959680,
-        "bestand":  "opnames/2026-12-11_00-28-44_news_ochtend.mp3",
-        "categorie":  "news",
-        "sectie":  "okanisi",
-        "slot":  "ochtend"
-    },
-    {
-        "titel":  "Ochtendgroet \u0026 Nieuws",
-        "datum":  "05-12-2026 | 07:00",
-        "dag":  "2026-12-05",
-        "timestamp":  1796470620,
-        "bestand":  "opnames/2026-12-05_08-37-36_news_ochtend.mp3",
-        "categorie":  "news",
-        "sectie":  "okanisi",
-        "slot":  "ochtend"
-    },
-    {
-        "titel":  "Middagmagazine \u0026 Nieuws",
-        "datum":  "05-12-2026 | 12:00",
-        "dag":  "2026-12-05",
-        "timestamp":  1796444220,
-        "bestand":  "opnames/2026-12-05_01-17-10_news_middag.mp3",
-        "categorie":  "news",
-        "sectie":  "saamaka",
-        "slot":  "middag"
-    },
-    {
         "titel":  "A toli fu gaan udu anga gaan pasi",
         "datum":  "05-12-2026 | 01:23",
         "dag":  "2026-12-05",
@@ -98,16 +28,6 @@
         "categorie":  "stories",
         "sectie":  "okanisi",
         "slot":  "story"
-    },
-    {
-        "titel":  "Binnenland \u0026 Diaspora Update",
-        "datum":  "05-12-2026 | 18:00",
-        "dag":  "2026-12-05",
-        "timestamp":  1796444580,
-        "bestand":  "opnames/2026-12-05_01-23-51_news_avond.mp3",
-        "categorie":  "news",
-        "sectie":  "nederlands",
-        "slot":  "avond"
     },
     {
         "titel":  "2026-12-03 12-00",
