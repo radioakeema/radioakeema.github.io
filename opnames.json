@@ -1,12 +1,132 @@
-{
-    "titel":  "test ochtend live",
-    "datum":  "11-12-2026 | 00:55 SRT",
-    "dag":  "2026-12-11",
-    "timestamp":  1796961319,
-    "bestand":  "opnames/2026-12-11_00-55-19_news_ochtend.mp3",
-    "bronNaam":  "2026-12-11_00-55-19_test_ochtend_live.mp3",
-    "rbBestand":  "2026-12-11_00-55-19.mp3",
-    "categorie":  "news",
-    "sectie":  "okanisi",
-    "slot":  "ochtend"
-}
+[
+    {
+        "titel":  "Ochtendgroet \u0026 Nieuws (11-12-2026)",
+        "datum":  "11-12-2026 | 07:00",
+        "dag":  "2026-12-11",
+        "timestamp":  1796961180,
+        "bestand":  "opnames/2026-12-11_00-53-27_news_ochtend.mp3",
+        "categorie":  "news",
+        "sectie":  "okanisi",
+        "slot":  "ochtend"
+    },
+    {
+        "titel":  "Ochtendgroet \u0026 Nieuws (11-12-2026)",
+        "datum":  "11-12-2026 | 07:00",
+        "dag":  "2026-12-11",
+        "timestamp":  1796961240,
+        "bestand":  "opnames/2026-12-11_00-54-40_news_ochtend.mp3",
+        "categorie":  "news",
+        "sectie":  "okanisi",
+        "slot":  "ochtend"
+    },
+    {
+        "titel":  "Ochtendgroet \u0026 Nieuws (11-12-2026)",
+        "datum":  "11-12-2026 | 07:00",
+        "dag":  "2026-12-11",
+        "timestamp":  1796961300,
+        "bestand":  "opnames/2026-12-11_00-55-19_news_ochtend.mp3",
+        "categorie":  "news",
+        "sectie":  "okanisi",
+        "slot":  "ochtend"
+    },
+    {
+        "titel":  "Uitzending 05-12-2026",
+        "datum":  "05-12-2026 | 01:18",
+        "dag":  "2026-12-05",
+        "timestamp":  1796444280,
+        "bestand":  "opnames/2026-12-05_01-18-23_story_okanisi.mp3",
+        "categorie":  "stories",
+        "sectie":  "okanisi",
+        "slot":  "story"
+    },
+    {
+        "titel":  "A toli fu tata Obentiye",
+        "datum":  "05-12-2026 | 01:18",
+        "dag":  "2026-12-05",
+        "timestamp":  1796444280,
+        "bestand":  "opnames/2026-12-05_01-18-23_A_toli_fu_tata_Obentiye.mp3",
+        "categorie":  "stories",
+        "sectie":  "okanisi",
+        "slot":  "story"
+    },
+    {
+        "titel":  "Binnenland \u0026 Diaspora Update (11-12-2026)",
+        "datum":  "11-12-2026 | 18:00",
+        "dag":  "2026-12-11",
+        "timestamp":  1796959560,
+        "bestand":  "opnames/2026-12-11_00-26-47_news_avond.mp3",
+        "categorie":  "news",
+        "sectie":  "nederlands",
+        "slot":  "avond"
+    },
+    {
+        "titel":  "Ochtendgroet \u0026 Nieuws (11-12-2026)",
+        "datum":  "11-12-2026 | 07:00",
+        "dag":  "2026-12-11",
+        "timestamp":  1796959680,
+        "bestand":  "opnames/2026-12-11_00-28-44_news_ochtend.mp3",
+        "categorie":  "news",
+        "sectie":  "okanisi",
+        "slot":  "ochtend"
+    },
+    {
+        "titel":  "Ochtendgroet \u0026 Nieuws (05-12-2026)",
+        "datum":  "05-12-2026 | 07:00",
+        "dag":  "2026-12-05",
+        "timestamp":  1796470620,
+        "bestand":  "opnames/2026-12-05_08-37-36_news_ochtend.mp3",
+        "categorie":  "news",
+        "sectie":  "okanisi",
+        "slot":  "ochtend"
+    },
+    {
+        "titel":  "Middagmagazine \u0026 Nieuws (05-12-2026)",
+        "datum":  "05-12-2026 | 12:00",
+        "dag":  "2026-12-05",
+        "timestamp":  1796444220,
+        "bestand":  "opnames/2026-12-05_01-17-10_news_middag.mp3",
+        "categorie":  "news",
+        "sectie":  "saamaka",
+        "slot":  "middag"
+    },
+    {
+        "titel":  "A toli fu gaan udu anga gaan pasi",
+        "datum":  "05-12-2026 | 01:23",
+        "dag":  "2026-12-05",
+        "timestamp":  1796444580,
+        "bestand":  "opnames/2026-12-05_01-23-51_2026-12-05_01-17-10_A_toli_fu_gaan_udu_anga_gaan_pasi.mp3",
+        "categorie":  "stories",
+        "sectie":  "okanisi",
+        "slot":  "story"
+    },
+    {
+        "titel":  "Binnenland \u0026 Diaspora Update (05-12-2026)",
+        "datum":  "05-12-2026 | 18:00",
+        "dag":  "2026-12-05",
+        "timestamp":  1796444580,
+        "bestand":  "opnames/2026-12-05_01-23-51_news_avond.mp3",
+        "categorie":  "news",
+        "sectie":  "nederlands",
+        "slot":  "avond"
+    },
+    {
+        "titel":  "2026-12-03 12-00",
+        "datum":  "03-12-2026 | 12:00",
+        "dag":  "2026-12-03",
+        "timestamp":  1796310000,
+        "bestand":  "opnames/2026-12-03_12-00.m4a",
+        "categorie":  "news",
+        "sectie":  "algemeen",
+        "slot":  ""
+    },
+    {
+        "titel":  "2026-12-03 00-11",
+        "datum":  "03-12-2026 | 00:11",
+        "dag":  "2026-12-03",
+        "timestamp":  1796267460,
+        "bestand":  "opnames/2026-12-03_00-11.m4a",
+        "categorie":  "news",
+        "sectie":  "algemeen",
+        "slot":  ""
+    }
+]
