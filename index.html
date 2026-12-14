@@ -411,11 +411,14 @@
             var h = window.location.hostname;
             var isLocal = (h === "localhost" || h === "127.0.0.1" || h.indexOf("192.168.") === 0);
             var apiBase = isLocal ? (window.location.protocol + "//" + h) : TUNNEL_URL;
-            fetch(apiBase + "/api/nowplaying/radio_akeema?t=" + Date.now())
+            var iceUrl = isLocal ? (window.location.protocol + "//" + h + ":8000/status-json.xsl?t=" + Date.now()) : (TUNNEL_URL + "/status-json.xsl?t=" + Date.now());
+            fetch(iceUrl)
                 .then(function(r) { return r.json(); })
                 .then(function(data) {
-                    var np = (data && data.now_playing && data.now_playing.song) ? data.now_playing.song : null;
-                    var rawTitle = np ? (np.artist ? (np.artist + " - " + np.title) : np.title) : "Live uitzending";
+                    var srcs = (data && data.icestats && data.icestats.source) ? data.icestats.source : [];
+                    if (!Array.isArray(srcs)) srcs = [srcs];
+                    var activeSrc = srcs.find(function(s) { return s && s.title; }) || srcs[0] || {};
+                    var rawTitle = activeSrc.title ? activeSrc.title : "Live uitzending";
                     if (rawTitle && String(rawTitle).trim() !== "") {
                         huidigeTrack = String(rawTitle).trim();
                         var trackEl = document.getElementById("track-naam");
@@ -878,5 +881,6 @@
   </script>
 </body>
 </html>
+
 
 
