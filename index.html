@@ -399,7 +399,7 @@
                 herstelTimer = setTimeout(function() {
                     var p2 = document.getElementById("player");
                     if (!p2 || gebruikersPauze || !actieveMount) return;
-                    if (p2.error || p2.ended || (p2.currentTime === laatsteTijd && !p2.paused)) {
+                    if (p2.error || p2.ended) {
                         updateStatusUI("⏳", "Verbinding herstellen...");
                         speel(actieveMount, actieveLabel);
                     }
@@ -881,6 +881,7 @@
   </script>
 </body>
 </html>
+
 
 
 
