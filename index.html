@@ -304,10 +304,27 @@
             <button type="button" class="btn-sub" id="btnInstallApp" onclick="installeerApp()" style="display:none;">📲 Installeer App</button>
           </div>
         </div>
-        <div class="card">
-          <h2>💬 Stuur een spraakbericht</h2>
-          <p style="font-size: 0.92rem; color: var(--muted); margin-top: 0; line-height: 1.5;">Heb je nieuws uit jouw dorp in het binnenland, Paramaribo of vanuit de diaspora?</p>
-                    <a class="btn btn-wa" href="https://wa.me" target="_blank" rel="noopener">📲 Stuur bericht via WhatsApp</a>
+        <div class="card" id="vn-card">
+          <h2>🎙️ Stuur een spraakbericht (max 5 min)</h2>
+          <p style="font-size: 0.9rem; color: var(--muted); margin-top: 0; line-height: 1.45;">Heb je nieuws uit het binnenland, Paramaribo of de diaspora? Spreek direct in of upload een audiobestand.</p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+            <input type="text" id="vn-name" placeholder="Jouw naam *" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:#fff;font-size:.92rem;" />
+            <input type="text" id="vn-loc" placeholder="Locatie (bijv. Paramaribo, Brokopondo, NL) *" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:#fff;font-size:.92rem;" />
+            <input type="tel" id="vn-phone" placeholder="Telefoonnummer (optioneel, voor nieuws-verificatie)" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:#fff;font-size:.92rem;" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="vn-rec-btn" class="btn btn-live" style="flex:1;margin:0;" onclick="vnToggleRec()">🎙️ Start Opname</button>
+            <label class="btn" style="flex:1;margin:0;background:#334155;text-align:center;cursor:pointer;">
+              📁 Upload Audio
+              <input type="file" id="vn-file-inp" accept="audio/*,.mp3,.m4a,.wav,.ogg" style="display:none;" onchange="vnPickFile(this.files[0])" />
+            </label>
+          </div>
+          <div id="vn-timer" style="display:none;margin-top:8px;font-weight:700;color:#f87171;font-size:.92rem;">🔴 Opnemen: 00:00 / 05:00</div>
+          <div id="vn-preview-box" style="display:none;margin-top:10px;">
+            <audio id="vn-preview" controls style="width:100%;height:38px;"></audio>
+            <button type="button" id="vn-send-btn" class="btn btn-eco" style="margin-top:8px;margin-bottom:0;" onclick="vnSend()">📤 Spraakbericht Versturen</button>
+          </div>
+          <div id="vn-status" style="margin-top:8px;font-size:.86rem;color:#fbbf24;font-weight:600;"></div>
         </div>
       </div>
       <div class="col">
@@ -888,8 +905,85 @@
         .catch(() => {});
     })();
   </script>
+<script>
+let vnRec = null, vnChunks = [], vnBlob = null, vnExt = '.webm', vnSec = 0, vnTimer = null;
+async function vnToggleRec() {
+  const btn = document.getElementById('vn-rec-btn'), st = document.getElementById('vn-status');
+  if (!vnRec || vnRec.state === 'inactive') {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      vnChunks = []; vnBlob = null; vnExt = '.webm';
+      vnRec = new MediaRecorder(stream);
+      vnRec.ondataavailable = e => { if (e.data.size > 0) vnChunks.push(e.data); };
+      vnRec.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        vnBlob = new Blob(vnChunks, { type: vnRec.mimeType || 'audio/webm' });
+        document.getElementById('vn-preview').src = URL.createObjectURL(vnBlob);
+        document.getElementById('vn-preview-box').style.display = 'block';
+        document.getElementById('vn-timer').style.display = 'none';
+        btn.textContent = '🎙️ Opnieuw Opnemen';
+      };
+      vnRec.start(); vnSec = 0;
+      document.getElementById('vn-preview-box').style.display = 'none';
+      document.getElementById('vn-timer').style.display = 'block';
+      btn.textContent = '⏹️ Stop Opname'; st.textContent = '';
+      vnTimer = setInterval(() => {
+        vnSec++;
+        const m = String(Math.floor(vnSec / 60)).padStart(2, '0'), s = String(vnSec % 60).padStart(2, '0');
+        document.getElementById('vn-timer').textContent = `🔴 Opnemen: ${m}:${s} / 05:00`;
+        if (vnSec >= 300) vnToggleRec();
+      }, 1000);
+    } catch (e) { st.textContent = '⚠️ Geef microfoon-toegang in je browser of gebruik Upload Audio.'; }
+  } else {
+    clearInterval(vnTimer); vnRec.stop();
+  }
+}
+function vnPickFile(f) {
+  if (!f) return;
+  if (f.size > 20 * 1024 * 1024) { document.getElementById('vn-status').textContent = '⚠️ Bestand is groter dan 20 MB.'; return; }
+  vnBlob = f; vnExt = '.' + (f.name.split('.').pop() || 'mp3');
+  document.getElementById('vn-preview').src = URL.createObjectURL(f);
+  document.getElementById('vn-preview-box').style.display = 'block';
+  document.getElementById('vn-status').textContent = 'Bestand klaar: ' + f.name;
+}
+async function vnSend() {
+  const naam = document.getElementById('vn-name').value.trim();
+  const loc = document.getElementById('vn-loc').value.trim();
+  const phone = document.getElementById('vn-phone').value.trim();
+  const st = document.getElementById('vn-status'), btn = document.getElementById('vn-send-btn');
+  if (!naam || !loc) { st.textContent = '⚠️ Vul eerst je naam en locatie in.'; return; }
+  if (!vnBlob) { st.textContent = '⚠️ Neem eerst een bericht op of kies een audiobestand.'; return; }
+  btn.disabled = true; st.textContent = '⏳ Spraakbericht versturen naar de studio...';
+  try {
+    const endpoint = 'https://golive.' + 'radioakeema.dpdns.org/api/voice-note';
+    const r = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'x-vn-name': encodeURIComponent(naam),
+        'x-vn-loc': encodeURIComponent(loc),
+        'x-vn-phone': encodeURIComponent(phone),
+        'x-vn-ext': vnExt
+      },
+      body: vnBlob
+    });
+    const j = await r.json();
+    if (j.ok) {
+      st.style.color = '#4ade80';
+      st.textContent = '✅ Bedankt! Je spraakbericht is ontvangen door de studio van Radio Akeema.';
+      document.getElementById('vn-preview-box').style.display = 'none';
+      vnBlob = null;
+    } else throw new Error();
+  } catch (e) {
+    st.style.color = '#f87171';
+    st.textContent = '⚠️ Verzenden mislukt. Controleer je internet en probeer opnieuw.';
+  }
+  btn.disabled = false;
+}
+</script>
 </body>
 </html>
+
+
 
 
 
