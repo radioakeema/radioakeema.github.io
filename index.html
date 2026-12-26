@@ -552,7 +552,7 @@
       async function loadShoutouts() {
         try {
           const res = await fetch(SHOUTOUT_API);
-          const items = await res.json();
+          const items = await res.json(); const sig = JSON.stringify(items); if (sig === window._lastSoSig && feedEl.querySelector('.shoutout-marquee')) return; window._lastSoSig = sig;
           if (!items.length) {
             feedEl.innerHTML = '<div style="padding: 0 12px; font-size: 0.85rem; color: var(--muted);">Nog geen goedgekeurde groeten. Stuur als eerste een groet!</div>';
             return;
@@ -1030,6 +1030,7 @@ async function vnSend() {
 </script>
 </body>
 </html>
+
 
 
 
