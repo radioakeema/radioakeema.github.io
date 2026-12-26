@@ -910,9 +910,23 @@
   </script>
 <script>
 let vnRec = null, vnChunks = [], vnBlob = null, vnExt = '.webm', vnSec = 0, vnTimer = null;
+function vnCheckFields() {
+  const nEl = document.getElementById('vn-name'), lEl = document.getElementById('vn-loc'), st = document.getElementById('vn-status');
+  nEl.style.borderColor = 'rgba(255,255,255,.15)';
+  lEl.style.borderColor = 'rgba(255,255,255,.15)';
+  if (!nEl.value.trim() || !lEl.value.trim()) {
+    if (!nEl.value.trim()) nEl.style.borderColor = '#ef4444';
+    if (!lEl.value.trim()) lEl.style.borderColor = '#ef4444';
+    st.style.color = '#f87171';
+    st.textContent = '⚠️ Vul eerst je naam en locatie in voordat je opneemt of uploadt.';
+    return false;
+  }
+  return true;
+}
 async function vnToggleRec() {
   const btn = document.getElementById('vn-rec-btn'), st = document.getElementById('vn-status');
   if (!vnRec || vnRec.state === 'inactive') {
+    if (!vnCheckFields()) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       vnChunks = []; vnBlob = null; vnExt = '.webm';
@@ -943,6 +957,7 @@ async function vnToggleRec() {
 }
 function vnPickFile(f) {
   if (!f) return;
+  if (!vnCheckFields()) { document.getElementById('vn-file-inp').value = ''; return; }
   if (f.size > 20 * 1024 * 1024) { document.getElementById('vn-status').textContent = '⚠️ Bestand is groter dan 20 MB.'; return; }
   vnBlob = f; vnExt = '.' + (f.name.split('.').pop() || 'mp3');
   document.getElementById('vn-preview').src = URL.createObjectURL(f);
@@ -1000,6 +1015,7 @@ async function vnSend() {
 </script>
 </body>
 </html>
+
 
 
 
