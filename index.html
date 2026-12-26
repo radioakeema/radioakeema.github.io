@@ -314,7 +314,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" id="vn-rec-btn" class="btn btn-live" style="flex:1;margin:0;" onclick="vnToggleRec()">🎙️ Start Opname</button>
-            <label class="btn" style="flex:1;margin:0;background:#334155;text-align:center;cursor:pointer;">
+            <label class="btn" style="flex:1;margin:0;background:#334155;text-align:center;cursor:pointer;" onclick="if(!vnCheckFields()){event.preventDefault();}">
               📁 Upload Audio
               <input type="file" id="vn-file-inp" accept="audio/*,.mp3,.m4a,.wav,.ogg" style="display:none;" onchange="vnPickFile(this.files[0])" />
             </label>
@@ -1015,6 +1015,7 @@ async function vnSend() {
 </script>
 </body>
 </html>
+
 
 
 
