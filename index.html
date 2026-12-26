@@ -138,15 +138,25 @@
   display: block;
 }
 .shoutout-marquee {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 32px;
-  padding-left: 100%;
+  gap: 36px;
+  width: max-content;
+  max-width: none;
+  will-change: transform;
   animation: akeemaTicker 22s linear infinite;
 }
 .shoutout-feed:hover .shoutout-marquee,
 .shoutout-feed:active .shoutout-marquee {
-  animation-play-state: paused;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 36px;
+  width: max-content;
+  max-width: none;
+  will-change: transform;
+  animation: akeemaTicker 22s linear infinite;
 }
 .shoutout-item {
   display: inline-flex;
@@ -165,8 +175,8 @@
   margin-left: 16px;
 }
 @keyframes akeemaTicker {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-100%); }
+  0%   { margin-left: 100%; transform: translate3d(0, 0, 0); }
+  100% { margin-left: 0%;   transform: translate3d(-100%, 0, 0); }
 }
 @media (max-width: 520px) { .shoutout-row { flex-direction: column; } }
 </style>
@@ -1015,6 +1025,7 @@ async function vnSend() {
 </script>
 </body>
 </html>
+
 
 
 
