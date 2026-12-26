@@ -567,13 +567,16 @@
           ).join("");
           feedEl.innerHTML = '<div class="shoutout-marquee">' + trackHtml + '</div>';
           const mq = feedEl.querySelector('.shoutout-marquee');
-          const startPx = feedEl.clientWidth || 320;
-          const endPx = -(mq.scrollWidth + 40);
-          const pxPerSec = 65;
-          const exactDur = Math.max(12, Math.round((startPx - endPx) / pxPerSec));
-          mq.style.setProperty('--start-x', startPx + 'px');
-          mq.style.setProperty('--end-x', endPx + 'px');
-          mq.style.animationDuration = exactDur + 's';
+          requestAnimationFrame(() => {
+            const startPx = feedEl.offsetWidth || 340;
+            const totalW = Math.max(mq.scrollWidth, Math.ceil(mq.getBoundingClientRect().width));
+            const endPx = -(totalW + 120);
+            const pxPerSec = 75;
+            const exactDur = Math.max(14, Math.round((startPx - endPx) / pxPerSec));
+            mq.style.setProperty('--start-x', startPx + 'px');
+            mq.style.setProperty('--end-x', endPx + 'px');
+            mq.style.animationDuration = exactDur + 's';
+          });
         } catch (err) {
           feedEl.innerHTML = '<div style="padding: 0 12px; font-size: 0.85rem; color: var(--muted);">Groeten tijdelijk niet beschikbaar.</div>';
         }
@@ -1027,6 +1030,7 @@ async function vnSend() {
 </script>
 </body>
 </html>
+
 
 
 
