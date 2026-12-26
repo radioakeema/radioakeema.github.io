@@ -322,7 +322,10 @@
           <div id="vn-timer" style="display:none;margin-top:8px;font-weight:700;color:#f87171;font-size:.92rem;">🔴 Opnemen: 00:00 / 05:00</div>
           <div id="vn-preview-box" style="display:none;margin-top:10px;">
             <audio id="vn-preview" controls style="width:100%;height:38px;"></audio>
-            <button type="button" id="vn-send-btn" class="btn btn-eco" style="margin-top:8px;margin-bottom:0;" onclick="vnSend()">📤 Spraakbericht Versturen</button>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button type="button" id="vn-send-btn" class="btn btn-eco" style="flex:2;margin:0;" onclick="vnSend()">📤 Spraakbericht Versturen</button>
+              <button type="button" class="btn" style="flex:1;margin:0;background:#475569;" onclick="vnCancel()">🗑️ Annuleren</button>
+            </div>
           </div>
           <div id="vn-status" style="margin-top:8px;font-size:.86rem;color:#fbbf24;font-weight:600;"></div>
         </div>
@@ -946,6 +949,21 @@ function vnPickFile(f) {
   document.getElementById('vn-preview-box').style.display = 'block';
   document.getElementById('vn-status').textContent = 'Bestand klaar: ' + f.name;
 }
+function vnCancel() {
+  if (vnRec && vnRec.state !== 'inactive') {
+    vnRec.onstop = () => {};
+    vnRec.stop();
+    if (vnRec.stream) vnRec.stream.getTracks().forEach(t => t.stop());
+  }
+  clearInterval(vnTimer);
+  vnBlob = null; vnChunks = []; vnSec = 0;
+  document.getElementById('vn-timer').style.display = 'none';
+  document.getElementById('vn-preview-box').style.display = 'none';
+  document.getElementById('vn-preview').src = '';
+  document.getElementById('vn-file-inp').value = '';
+  document.getElementById('vn-rec-btn').textContent = '🎙️ Start Opname';
+  document.getElementById('vn-status').textContent = '';
+}
 async function vnSend() {
   const naam = document.getElementById('vn-name').value.trim();
   const loc = document.getElementById('vn-loc').value.trim();
@@ -982,6 +1000,7 @@ async function vnSend() {
 </script>
 </body>
 </html>
+
 
 
 
