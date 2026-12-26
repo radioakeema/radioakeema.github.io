@@ -145,7 +145,7 @@
   width: max-content;
   max-width: none;
   will-change: transform;
-  animation: akeemaTicker 22s linear infinite;
+  animation: none;
 }
 .shoutout-feed:hover .shoutout-marquee,
 .shoutout-feed:active .shoutout-marquee {
@@ -575,7 +575,7 @@
             const exactDur = Math.max(14, Math.round((startPx - endPx) / pxPerSec));
             mq.style.setProperty('--start-x', startPx + 'px');
             mq.style.setProperty('--end-x', endPx + 'px');
-            mq.style.animationDuration = exactDur + 's';
+            mq.style.animation = `akeemaTicker ${exactDur}s linear infinite`;
           });
         } catch (err) {
           feedEl.innerHTML = '<div style="padding: 0 12px; font-size: 0.85rem; color: var(--muted);">Groeten tijdelijk niet beschikbaar.</div>';
@@ -1030,6 +1030,7 @@ async function vnSend() {
 </script>
 </body>
 </html>
+
 
 
 
