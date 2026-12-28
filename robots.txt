@@ -1,0 +1,5 @@
+﻿User-agent: *
+Allow: /
+Disallow: /golive/
+
+Sitemap: https://radioakeema.dpdns.org/sitemap.xml
