@@ -484,7 +484,8 @@
             rawTitle = "🎙️ LIVE: " + (data.live.streamer_name || "Radio Akeema");
           }
           if (rawTitle && String(rawTitle).trim() !== "") {
-            huidigeTrack = String(rawTitle).trim();
+            huidigeTrack = String(rawTitle).replace(/^Now\s*Playing\\?:\s*/i, "").replace(/\\:/g, ":").trim();
+
             var trackEl = document.getElementById("track-naam");
             if (trackEl && !gebruikersPauze) trackEl.textContent = huidigeTrack;
             var badgeEl = document.getElementById("live-now-playing-bar");
